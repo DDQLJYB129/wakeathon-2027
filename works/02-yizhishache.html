@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>一指刹车 · 山城醒来 | One Finger Brake: Wake Up, Chongqing</title>
+<meta name="description" content="一指刹车·山城醒来：雾客松 2027「AI × 游戏」赛道作品。竖屏单指小游戏：按住刹车、松开放行，十秒内把车停进绿色车位；山城夜路八站，刹准一站亮一盏灯，八盏全亮，天就亮了。">
+<meta name="theme-color" content="#070b10">
+<style>
+:root{
+  --bg:#070b10; --panel:#0d141d; --fg:#fff7e6; --muted:#8e9aab; --line:#24303e;
+  --amber:#f59e0b; --amber2:#ffbd4a; --green:#34d399; --red:#ff5a52; --ink:#111821;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg)}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  display:flex;align-items:center;justify-content:center;min-height:100dvh;
+  overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+.app{
+  width:min(100vw,420px);height:min(100dvh,760px);
+  display:flex;flex-direction:column;gap:8px;padding:10px 12px 12px;position:relative;
+}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;padding:0 2px;flex:0 0 auto}
+.brand{display:flex;align-items:baseline;gap:8px;min-width:0}
+h1{font-size:16px;letter-spacing:.12em;margin:0;font-weight:800;color:var(--fg);white-space:nowrap}
+.brand small{font-size:9px;letter-spacing:.14em;color:var(--amber2);font-weight:700;white-space:nowrap}
+.meta{font-size:11px;color:var(--muted);line-height:1.4;text-align:right;white-space:nowrap}
+.stage{
+  position:relative;flex:1;min-height:0;border:1px solid #1f2a37;border-radius:22px;overflow:hidden;
+  background:#0b1119;box-shadow:0 18px 50px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.03);
+}
+canvas{display:block;width:100%;height:100%}
+.overlay{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  gap:10px;padding:28px 24px 26px;text-align:center;z-index:3;
+  background:linear-gradient(180deg,rgba(6,10,16,.02) 0%,rgba(6,10,16,.50) 34%,rgba(6,10,16,.93) 62%,rgba(6,10,16,.985) 100%);
+}
+.overlay.hidden{display:none}
+.eyebrow{font-size:10px;letter-spacing:.24em;color:var(--amber2);font-weight:800;margin-bottom:2px}
+.overlay h2{font-size:46px;line-height:.98;margin:0;font-weight:900;letter-spacing:.06em;color:var(--fg);text-shadow:0 6px 30px rgba(0,0,0,.8)}
+.overlay h2 em{font-style:normal;color:var(--amber)}
+.overlay .en{font-size:11px;letter-spacing:.17em;color:#d8c7a5;margin:4px 0 0;font-weight:700}
+.overlay p{margin:0;color:#b9c1cc;font-size:13px;line-height:1.75;max-width:300px}
+.overlay p b{color:var(--fg)}
+.startRule{width:48px;height:3px;border-radius:9px;background:var(--amber);margin:2px 0}
+button{
+  font:inherit;color:inherit;background:#131c27;border:1px solid #2b394a;border-radius:999px;
+  padding:12px 22px;min-height:46px;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:transform .12s ease, background .12s ease;
+}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:2px solid var(--amber2);outline-offset:3px}
+.primary{background:linear-gradient(180deg,#ffbd4a,#f59e0b);border-color:#ffcf76;color:#201407;font-weight:900;padding:13px 34px;font-size:15px;letter-spacing:.06em;box-shadow:0 8px 24px rgba(245,158,11,.28)}
+.micro{font-size:10px;letter-spacing:.12em;color:#738091 !important;margin-top:-2px}
+#endScreen .scoreBig{font-size:54px;line-height:1;font-weight:900;color:var(--amber2);letter-spacing:-.02em;margin-top:2px}
+#endScreen .scoreBig span:last-child{font-size:18px;color:var(--muted);font-weight:700;letter-spacing:.04em}
+#endScreen h2{font-size:30px;line-height:1.2;letter-spacing:.02em}
+#endScreen p{font-size:13px}
+#endScreen .endline{color:var(--fg);font-weight:700;font-size:14px;line-height:1.7;max-width:310px}
+#endScreen .stat{font-size:10px;letter-spacing:.12em;color:var(--muted)}
+.bar{height:3px;background:#1b2532;border-radius:99px;overflow:hidden;flex:0 0 auto}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f59e0b,#ffcf76);transition:width .25s linear}
+footer{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--muted);flex:0 0 auto;padding:0 2px;letter-spacing:.04em}
+footer b{color:#c8d1dd;font-weight:600}
+#live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:360px){
+  .overlay h2{font-size:41px}
+  .overlay{padding:22px 20px 22px}
+}
+@media (max-height:670px){
+  .overlay{padding:18px 22px 20px;gap:7px}
+  .overlay h2{font-size:39px}
+  .overlay p{font-size:12px;line-height:1.55}
+  .startRule{display:none}
+  .primary{padding:11px 30px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><h1>一指刹车 · 山城醒来</h1><small>WAKE UP, CHONGQING</small></div>
+    <div class="meta" id="timeMeta">00:00</div>
+  </header>
+  <main class="stage" id="stage">
+    <canvas id="game" width="720" height="1280" role="img" aria-label="凌晨的山城夜空下，一辆白色小车驶向绿色停车位；每一站只有十秒，按住屏幕刹车、松开放行，停准一站就亮一盏灯"></canvas>
+    <div class="overlay" id="startScreen">
+      <div class="eyebrow">雾客松 2027 · AI × 游戏 · WAKE UP WITH AI</div>
+      <h2>一指<em>刹车</em></h2>
+      <div class="startRule" aria-hidden="true"></div>
+      <p class="en">ONE FINGER. ONE BRAKE. WAKE UP.</p>
+      <p><b>按住刹车，松开放行。</b><br>山城还没醒。八站夜路，每一站只有十秒。<br>刹准一站，亮一盏灯；八盏亮起，天就亮了。</p>
+      <button class="primary" id="startBtn" type="button">开始出发</button>
+      <p class="micro">触摸 / 鼠标 / 空格键 · 团队：待到秋来九月八</p>
+    </div>
+    <div class="overlay hidden" id="endScreen">
+      <div class="eyebrow" id="endEyebrow">EIGHT STOPS LATER</div>
+      <div class="scoreBig"><span id="finalScore">0</span><span> / 8 STOPS</span></div>
+      <h2 id="endTitle">八站，全亮了。</h2>
+      <p class="endline" id="endText"></p>
+      <p class="stat" id="endStat"></p>
+      <button class="primary" id="againBtn" type="button">再走一趟</button>
+    </div>
+    <div id="live" aria-live="polite"></div>
+  </main>
+  <div class="bar" aria-hidden="true"><i id="progress"></i></div>
+  <footer><span><b>单指</b> · 竖屏 · 八站 · 每站十秒</span><span id="scoreMeta">亮灯 0 / 8</span></footer>
+</div>
+<script>
+(function(){
+"use strict";
+var cv=document.getElementById("game"),ctx=cv.getContext("2d");
+var W=720,H=1280,CAR_W=140,CAR_H=74;
+var startScreen=document.getElementById("startScreen"),endScreen=document.getElementById("endScreen");
+var startBtn=document.getElementById("startBtn"),againBtn=document.getElementById("againBtn");
+var roundMetaProxy=document.getElementById("timeMeta"),
+    scoreMeta=document.getElementById("scoreMeta"),progress=document.getElementById("progress"),
+    endTitle=document.getElementById("endTitle"),endText=document.getElementById("endText"),
+    endStat=document.getElementById("endStat"),finalScore=document.getElementById("finalScore"),
+    live=document.getElementById("live");
+var TOTAL=8,ROUND_SECONDS=10;
+var lines=[
+  "第一站 较场口：末班车刚开走。",
+  "第二站 李子坝：轻轨还没穿楼。",
+  "第三站 鹅岭：二厂的灯还黑着。",
+  "第四站 菜园坝：有人在等头班车。",
+  "第五站 长江大桥：雾还没散。",
+  "第六站 洪崖洞：吊脚楼还没亮。",
+  "第七站 千厮门：江面只有你的车灯。",
+  "第八站 朝天门：天快亮了，再踩一脚。"
+];
+var s={
+  screen:"start",state:"idle",running:false,braking:false,round:0,score:0,perfect:0,miss:0,
+  x:66,v:0,speed:260,stopA:450,stopB:635,launched:false,roundT:0,resolveT:0,
+  message:"",messageKind:"",resultLabel:"",messageT:0,t0:0,elapsed:0,ended:false,
+  lastResult:"",lastCenter:0,trail:[],smoke:[],results:[],shake:0,flash:0,flashColor:"",
+  now:0
+};
+var last=0,actx=null;
+
+function clamp(v,a,b){return v<a?a:(v>b?b:v);}
+
+function audio(){
+  if(!actx){
+    try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){actx=null;}
+  }
+  if(actx&&actx.state==="suspended"){actx.resume();}
+  return actx;
+}
+function beep(freq,dur,type,gain,slideTo){
+  var ac=audio();if(!ac)return;
+  try{
+    var o=ac.createOscillator(),g=ac.createGain();
+    o.type=type||"sine";o.frequency.setValueAtTime(freq,ac.currentTime);
+    if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,ac.currentTime+dur);
+    g.gain.setValueAtTime(gain||0.1,ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+dur);
+    o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+dur);
+  }catch(e){}
+}
+function tone(kind){
+  if(kind==="perfect"){beep(660,.09,"sine",.11);beep(990,.16,"sine",.09);}
+  else if(kind==="ok"){beep(520,.11,"sine",.11);beep(760,.14,"sine",.08);}
+  else if(kind==="early"){beep(210,.15,"triangle",.10);}
+  else if(kind==="timeout"){beep(170,.22,"triangle",.10,120);}
+  else {beep(130,.24,"sawtooth",.09,80);}
+}
+
+function updateChrome(){
+  roundMetaProxy.textContent=pad2(Math.floor(s.elapsed/60))+":"+pad2(Math.floor(s.elapsed%60));
+  scoreMeta.textContent="亮灯 "+s.score+" / "+TOTAL+(s.perfect?" · 完美 "+s.perfect:"");
+  progress.style.width=(s.screen==="end"?100:((Math.max(0,s.round-1)+(s.state==="resolve"?1:0))/TOTAL*100))+"%";
+}
+function pad2(n){return String(Math.floor(n)).padStart(2,"0");}
+
+function reset(){
+  s.screen="play";s.state="drive";s.running=true;s.braking=false;s.round=0;s.score=0;s.perfect=0;s.miss=0;
+  s.ended=false;s.t0=performance.now();s.elapsed=0;s.results=[];s.trail=[];s.smoke=[];s.message="";
+  s.messageT=0;s.resolveT=0;s.shake=0;s.flash=0;s.lastResult="";
+  clearHeld();
+  startScreen.classList.add("hidden");endScreen.classList.add("hidden");
+  nextRound();
+  live.textContent="第一站，十秒内把车停进绿色车位，亮起第一盏灯。";
+  updateChrome();
+  last=performance.now();
+}
+function nextRound(){
+  s.round++;
+  s.x=66;s.v=0;s.speed=252+(s.round-1)*25;
+  s.stopA=446+Math.random()*30;s.stopB=s.stopA+184;
+  s.launched=false;s.roundT=0;s.resolveT=0;s.braking=false;held={};s.trail=[];s.smoke=[];
+  s.message="";s.messageKind="";s.resultLabel="";s.messageT=0;s.state="drive";s.running=true;
+  live.textContent="";
+  updateChrome();
+}
+function currentCenter(){return s.x+CAR_W/2;}
+
+var held={};
+function press(e){
+  if(s.screen!=="play"||s.state!=="drive")return false;
+  if(e&&e.target&&e.target.closest&&e.target.closest("button"))return false;
+  if(e&&e.pointerId!==undefined&&typeof e.button==="number"&&e.button!==0)return false;
+  if(e&&e.cancelable)e.preventDefault();
+  var k=(e&&e.pointerId!==undefined)?("p"+e.pointerId):((e&&e.code)?("k"+e.code):"api");
+  held[k]=1;
+  s.braking=true;
+  return true;
+}
+function release(e){
+  if(e&&e.cancelable)e.preventDefault();
+  var k=(e&&e.pointerId!==undefined)?("p"+e.pointerId):((e&&e.code)?("k"+e.code):"api");
+  delete held[k];
+  s.braking=Object.keys(held).length>0;
+}
+function clearHeld(){held={};s.braking=false;}
+window.addEventListener("pointerdown",press,{passive:false});
+window.addEventListener("pointerup",release,{passive:false});
+window.addEventListener("pointercancel",release,{passive:false});
+window.addEventListener("blur",clearHeld);
+document.addEventListener("visibilitychange",function(){if(document.hidden)clearHeld();});
+document.addEventListener("contextmenu",function(e){e.preventDefault();},{passive:false});
+document.addEventListener("gesturestart",function(e){e.preventDefault();},{passive:false});
+window.addEventListener("keydown",function(e){
+  if(e.code!=="Space"&&e.code!=="Enter")return;
+  if(e.repeat)return;
+  e.preventDefault();
+  if(s.screen==="start"||s.screen==="end"){begin();return;}
+  press(e);
+});
+window.addEventListener("keyup",function(e){
+  if(e.code==="Space"||e.code==="Enter"){e.preventDefault();release(e);}
+});
+startBtn.addEventListener("click",begin);
+againBtn.addEventListener("click",begin);
+function begin(){audio();reset();}
+
+if(typeof location!=="undefined"&&/[?&]test=1/.test(location.search)){
+  window.__sj={
+    state:function(){return{
+      x:s.x,center:currentCenter(),v:s.v,round:s.round,score:s.score,perfect:s.perfect,miss:s.miss,
+      running:s.running,ended:s.ended,screen:s.screen,state:s.state,braking:s.braking,
+      stopA:s.stopA,stopB:s.stopB,speed:s.speed,lastResult:s.lastResult,
+      lastCenter:s.lastCenter,roundT:s.roundT,remaining:Math.max(0,ROUND_SECONDS-s.roundT),
+      results:s.results.slice(),message:s.message
+    };},
+    press:function(){return press({cancelable:false});},
+    release:function(){release({cancelable:false});},
+    start:function(){begin();}
+  };
+}
+
+function finishRound(result){
+  if(s.state!=="drive")return;
+  s.state="resolve";s.running=false;s.braking=false;s.resolveT=0;s.lastResult=result;
+  s.lastCenter=currentCenter();s.results.push(result);
+  s.messageT=1.55;
+  if(result==="ok"||result==="perfect"){
+    s.score++;if(result==="perfect")s.perfect++;
+    s.resultLabel=result==="perfect"?"完 美 停 稳":"停 稳 了";
+    s.messageKind="good";s.message=lines[s.round-1];
+  }else if(result==="early"){
+    s.miss++;s.resultLabel="停 早 了";s.messageKind="bad";s.message="车还没到绿色车位，再放一点。";
+  }else if(result==="timeout"){
+    s.miss++;s.resultLabel="十 秒 到 了";s.messageKind="bad";s.message="灯还没亮，这一站又错过了。";
+  }else{
+    s.miss++;s.resultLabel="冲 过 头 了";s.messageKind="bad";s.message="刹车踩晚了，车滑出了车位。";s.shake=14;
+  }
+  if(result==="ok"||result==="perfect"){s.flash=0.35;s.flashColor="rgba(52,211,153,.14)";}
+  else {s.flash=0.3;s.flashColor="rgba(255,90,82,.12)";}
+  tone(result);
+  updateChrome();
+  live.textContent=(s.resultLabel.replace(/\s/g,""))+"。"+s.message;
+}
+function endGame(){
+  s.screen="end";s.state="end";s.running=false;s.ended=true;
+  s.elapsed=Math.max(1,Math.round((performance.now()-s.t0)/1000));
+  var high=s.score>=6;
+  endTitle.textContent=high?"八站，全亮了。":"停在半路。";
+  endText.textContent=high
+    ?"你亮起了 "+s.score+" 盏灯。山城是一站一站醒过来的——而叫醒它的，是你自己踩下去的那一脚。"
+    :"这次亮起了 "+s.score+" 盏灯。下一趟，试着在绿色车位前早一点踩下去，把整座城叫醒。";
+  finalScore.textContent=String(s.score);
+  endStat.textContent="PERFECT "+s.perfect+" · MISSED "+s.miss+" · "+s.elapsed+" SEC";
+  endScreen.classList.remove("hidden");
+  updateChrome();
+  live.textContent=endTitle.textContent+" "+endText.textContent;
+}
+
+function update(dt){
+  s.now+=dt;
+  if(s.screen==="play"&&s.state==="drive"){
+    s.elapsed=(performance.now()-s.t0)/1000;
+    s.roundT+=dt;
+    if(s.roundT>=ROUND_SECONDS){finishRound("timeout");return;}
+    if(s.braking){
+      s.v=Math.max(0,s.v-980*dt);
+    }else{
+      s.v=Math.max(0,Math.min(s.speed,s.v+520*dt));
+    }
+    s.x+=s.v*dt;
+    var center=currentCenter();
+    if(center>172||s.v>40)s.launched=true;
+    var lo=s.stopA+20,hi=s.stopB-20,overAt=s.stopB+8;
+    if(s.braking&&s.v>70){
+      var tail=s.x+18;
+      if(!s.trail.length||Math.abs(s.trail[s.trail.length-1]-tail)>2){
+        s.trail.push(tail);if(s.trail.length>90)s.trail.shift();
+      }
+      if(Math.random()<Math.min(.8,s.v/420)){
+        s.smoke.push({x:tail+6,y:1022,r:7+Math.random()*8,life:.55,age:0});
+        if(s.smoke.length>36)s.smoke.shift();
+      }
+    }
+    for(var i=s.smoke.length-1;i>=0;i--){
+      var p=s.smoke[i];p.age+=dt;p.x-=s.v*dt*.35;p.y-=18*dt;p.r+=16*dt;
+      if(p.age>=p.life)s.smoke.splice(i,1);
+    }
+    if(center>overAt||s.x>W-CAR_W+4){finishRound("over");return;}
+    if(s.launched&&s.v<14&&center>=lo-160){
+      if(center<lo)finishRound("early");
+      else if(center>hi)finishRound("over");
+      else{
+        var err=Math.abs(center-(s.stopA+s.stopB)/2);
+        finishRound(err<=34?"perfect":"ok");
+      }
+      return;
+    }
+    if(s.messageT>0)s.messageT-=dt;
+  }else if(s.screen==="play"&&s.state==="resolve"){
+    s.resolveT+=dt;
+    s.elapsed=(performance.now()-s.t0)/1000;
+    for(var j=s.smoke.length-1;j>=0;j--){
+      var q=s.smoke[j];q.age+=dt;q.y-=14*dt;q.r+=10*dt;
+      if(q.age>=q.life)s.smoke.splice(j,1);
+    }
+    if(s.messageT>0)s.messageT-=dt;
+    if(s.resolveT>=1.45){
+      if(s.round>=TOTAL)endGame();else nextRound();
+    }
+  }
+  if(s.shake>0)s.shake=Math.max(0,s.shake-dt*40);
+  if(s.flash>0)s.flash=Math.max(0,s.flash-dt);
+  if(!s.running&&s.screen==="play")s.elapsed=(performance.now()-s.t0)/1000;
+  if(s.screen==="play")updateChrome();
+}
+
+function rr(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function glow(x,y,r,c){
+  var g=ctx.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,c);g.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+}
+
+var buildings=[
+  [0,74,142,0],[58,62,210,1],[104,88,165,0],[176,56,262,1],[220,82,190,0],
+  [288,52,140,1],[330,74,224,0],[392,64,170,1],[446,86,246,0],[520,58,152,1],
+  [566,88,182,0],[642,78,128,1]
+];
+function drawSky(){
+  var g=ctx.createLinearGradient(0,0,0,860);
+  g.addColorStop(0,"#070d15");g.addColorStop(.52,"#0c1826");g.addColorStop(.84,"#1b2332");g.addColorStop(1,"#3a2a22");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,860);
+  ctx.fillStyle="rgba(215,228,255,.42)";
+  var stars=[[88,246],[146,282],[244,242],[302,300],[650,244],[604,292],[68,334],[682,362]];
+  for(var i=0;i<stars.length;i++){ctx.beginPath();ctx.arc(stars[i][0],stars[i][1],i%2?1.6:2.2,0,Math.PI*2);ctx.fill();}
+  glow(548,326,210,"rgba(245,158,11,.21)");
+  ctx.fillStyle="#f59e0b";ctx.beginPath();ctx.arc(548,326,52,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#ffc768";ctx.beginPath();ctx.arc(534,312,37,0,Math.PI*2);ctx.fill();
+  var hz=ctx.createLinearGradient(0,560,0,850);
+  hz.addColorStop(0,"rgba(255,145,70,0)");hz.addColorStop(1,"rgba(255,145,70,.16)");
+  ctx.fillStyle=hz;ctx.fillRect(0,560,W,290);
+  for(var b=0;b<buildings.length;b++){
+    var x=buildings[b][0],w=buildings[b][1],h=buildings[b][2],alt=buildings[b][3];
+    var top=840-h;
+    ctx.fillStyle=alt?"#0c1522":"#0f1b2b";
+    ctx.fillRect(x,top,w,h);
+    ctx.fillStyle="rgba(255,183,77,.42)";
+    for(var wy=top+22;wy<820;wy+=34){
+      for(var wx=x+12;wx<x+w-12;wx+=26){
+        if(((wx*7+wy*3+b)%11)<5)ctx.fillRect(wx,wy,8,11);
+      }
+    }
+  }
+  ctx.strokeStyle="#263341";ctx.lineWidth=9;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(76,848);ctx.lineTo(76,512);ctx.quadraticCurveTo(76,488,100,488);ctx.lineTo(172,488);ctx.stroke();
+  glow(172,512,118,"rgba(255,191,91,.16)");
+  ctx.fillStyle="#ffd184";rr(146,500,54,16,8);ctx.fill();
+  ctx.fillStyle="rgba(255,205,120,.12)";
+  ctx.beginPath();ctx.moveTo(176,516);ctx.lineTo(356,836);ctx.lineTo(48,836);ctx.closePath();ctx.fill();
+}
+function drawRoad(){
+  var rg=ctx.createLinearGradient(0,840,0,1100);
+  rg.addColorStop(0,"#26313e");rg.addColorStop(.45,"#1c2530");rg.addColorStop(1,"#121820");
+  ctx.fillStyle=rg;ctx.fillRect(0,840,W,260);
+  ctx.fillStyle="#3c4a5b";ctx.fillRect(0,838,W,6);
+  ctx.fillStyle="#0f141b";ctx.fillRect(0,1100,W,180);
+  ctx.fillStyle="#2d3948";ctx.fillRect(0,1098,W,5);
+  ctx.strokeStyle="rgba(178,192,210,.32)";ctx.lineWidth=6;ctx.setLineDash([38,38]);
+  ctx.beginPath();ctx.moveTo(0,876);ctx.lineTo(W,876);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle="rgba(255,255,255,.07)";ctx.lineWidth=3;
+  for(var x=-20;x<760;x+=46){ctx.beginPath();ctx.moveTo(x,1100);ctx.lineTo(x+28,1100);ctx.stroke();}
+}
+function drawBay(now){
+  if(s.screen==="start"){s.stopA=452;s.stopB=636;}
+  var a=s.stopA,b=s.stopB,y=858,h=184;
+  var pulse=.5+.5*Math.sin(now*3.2);
+  glow(a+(b-a)/2,y+h/2,230,"rgba(52,211,153,.11)");
+  ctx.fillStyle="rgba(52,211,153,.15)";rr(a,y,b-a,h,18);ctx.fill();
+  ctx.strokeStyle="rgba(79,235,174,.72)";ctx.lineWidth=4;ctx.setLineDash([16,12]);ctx.lineDashOffset=-now*21;
+  rr(a+3,y+3,b-a-6,h-6,16);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle="#6ff0b8";ctx.lineWidth=7;ctx.lineCap="round";
+  var L=24,o=2;
+  var corners=[[a+o,y+o,1,1],[b-o,y+o,-1,1],[a+o,y+h-o,1,-1],[b-o,y+h-o,-1,-1]];
+  for(var i=0;i<corners.length;i++){
+    var c=corners[i];
+    ctx.beginPath();ctx.moveTo(c[0]+c[2]*L,c[1]);ctx.lineTo(c[0],c[1]);ctx.lineTo(c[0],c[1]+c[3]*L);ctx.stroke();
+  }
+  var mid=(a+b)/2;
+  ctx.strokeStyle="rgba(255,189,74,"+(0.35+0.25*pulse)+")";ctx.lineWidth=3;
+  ctx.setLineDash([5,7]);
+  ctx.beginPath();ctx.moveTo(mid-34,y+h/2-42);ctx.lineTo(mid-34,y+h/2+42);ctx.moveTo(mid+34,y+h/2-42);ctx.lineTo(mid+34,y+h/2+42);ctx.stroke();
+  ctx.setLineDash([]);
+  var label="P  ·  停 车 区";
+  ctx.font="800 20px -apple-system,'Microsoft YaHei',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  var tw=ctx.measureText(label).width+30;
+  ctx.fillStyle="rgba(8,25,21,.86)";rr(mid-tw/2,826,tw,38,19);ctx.fill();
+  ctx.strokeStyle="rgba(52,211,153,.55)";ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle="#7ef2bf";ctx.fillText(label,mid,846);
+}
+function drawSmokeAndTrail(){
+  if(s.trail.length>1){
+    ctx.strokeStyle="rgba(8,10,13,.52)";ctx.lineWidth=7;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(s.trail[0],1021);ctx.lineTo(s.trail[s.trail.length-1],1021);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(s.trail[0]+56,1021);ctx.lineTo(s.trail[s.trail.length-1]+56,1021);ctx.stroke();
+  }
+  for(var i=0;i<s.smoke.length;i++){
+    var p=s.smoke[i],k=1-p.age/p.life;
+    ctx.fillStyle="rgba(190,199,210,"+(0.18*k).toFixed(3)+")";
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+  }
+}
+function drawCar(now){
+  var braking=s.braking&&s.screen==="play";
+  var vib=(braking&&s.v>40)?Math.sin(now*48)*1.4:0;
+  var x=s.x,y=930+vib;
+  if(s.screen!=="start"){
+    var hg=ctx.createLinearGradient(x+CAR_W,0,x+CAR_W+260,0);
+    hg.addColorStop(0,"rgba(255,221,154,.18)");hg.addColorStop(1,"rgba(255,221,154,0)");
+    ctx.fillStyle=hg;ctx.beginPath();ctx.moveTo(x+CAR_W-4,y+20);ctx.lineTo(x+CAR_W+260,y-24);ctx.lineTo(x+CAR_W+260,y+98);ctx.lineTo(x+CAR_W-4,y+58);ctx.closePath();ctx.fill();
+  }
+  ctx.fillStyle="rgba(0,0,0,.42)";ctx.beginPath();ctx.ellipse(x+CAR_W/2,1026,82,13,0,0,Math.PI*2);ctx.fill();
+  if(s.v>150&&s.screen==="play"){
+    ctx.strokeStyle="rgba(180,200,220,"+clamp((s.v-150)/380,0,.28)+")";ctx.lineWidth=3;ctx.lineCap="round";
+    for(var i=0;i<5;i++){
+      var ly=y+24+i*12,off=(now*420+i*53)%190;
+      var sx=Math.max(4,x-20-off);
+      ctx.beginPath();ctx.moveTo(sx,ly);ctx.lineTo(sx+34,ly);ctx.stroke();
+    }
+  }
+  if(braking){glow(x+12,y+12,76,"rgba(255,72,62,.46)");}
+  function wheel(wx){
+    ctx.fillStyle="#070a0e";ctx.beginPath();ctx.arc(wx,1002,18,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#a7b1bd";ctx.beginPath();ctx.arc(wx,1002,8,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="#2b3440";ctx.lineWidth=3;var rot=(x/16)%(Math.PI*2);
+    ctx.beginPath();ctx.moveTo(wx-Math.cos(rot)*7,1002-Math.sin(rot)*7);ctx.lineTo(wx+Math.cos(rot)*7,1002+Math.sin(rot)*7);ctx.stroke();
+  }
+  wheel(x+34);wheel(x+108);
+  var bg=ctx.createLinearGradient(0,y-30,0,y+50);
+  bg.addColorStop(0,"#fffaf0");bg.addColorStop(1,"#ded5c2");
+  ctx.fillStyle=bg;rr(x,y-22,CAR_W,64,18);ctx.fill();
+  ctx.fillStyle="#f5eddd";
+  ctx.beginPath();ctx.moveTo(x+34,y-22);ctx.lineTo(x+54,y-54);ctx.quadraticCurveTo(x+60,y-60,x+68,y-60);
+  ctx.lineTo(x+102,y-60);ctx.quadraticCurveTo(x+110,y-60,x+115,y-53);ctx.lineTo(x+130,y-22);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#122131";
+  ctx.beginPath();ctx.moveTo(x+48,y-27);ctx.lineTo(x+61,y-51);ctx.lineTo(x+83,y-51);ctx.lineTo(x+83,y-27);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(x+91,y-27);ctx.lineTo(x+91,y-51);ctx.lineTo(x+103,y-51);ctx.lineTo(x+117,y-27);ctx.closePath();ctx.fill();
+  ctx.fillStyle="rgba(93,167,208,.33)";
+  ctx.beginPath();ctx.moveTo(x+53,y-30);ctx.lineTo(x+63,y-49);ctx.lineTo(x+70,y-49);ctx.lineTo(x+60,y-30);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="rgba(60,64,68,.28)";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x+87,y-20);ctx.lineTo(x+87,y+32);ctx.stroke();
+  ctx.fillStyle="#2d3642";rr(x+95,y-6,15,4,2);ctx.fill();
+  ctx.fillStyle=braking?"#ff4a40":"#8b3530";
+  rr(x+1,y-2,8,18,4);ctx.fill();
+  if(braking){ctx.fillStyle="rgba(255,142,130,.65)";rr(x+2,y+2,4,10,2);ctx.fill();}
+  ctx.fillStyle="#ffe4a6";rr(x+CAR_W-9,y-3,7,16,3);ctx.fill();
+  if(braking){ctx.fillStyle="rgba(255,90,82,.65)";rr(x+16,y+42,108,4,2);ctx.fill();}
+  if(braking&&s.v>110&&Math.random()<.55){
+    ctx.fillStyle="rgba(255,170,70,.8)";
+    for(var j=0;j<2;j++){ctx.beginPath();ctx.arc(x+8-Math.random()*26,1016+Math.random()*8,1.5+Math.random()*1.8,0,Math.PI*2);ctx.fill();}
+  }
+}
+function drawTimer(now){
+  var remain=(s.state==="drive"||s.state==="resolve")?Math.max(0,ROUND_SECONDS-s.roundT):ROUND_SECONDS;
+  var urgent=remain<=3.05&&s.state==="drive";
+  var col=urgent?"#ff5a52":"#ffbd4a";
+  var pulse=urgent?(0.72+0.28*Math.sin(now*14)):1;
+  ctx.fillStyle="rgba(8,13,20,.82)";rr(34,30,652,148,28);ctx.fill();
+  ctx.strokeStyle=urgent?"rgba(255,90,82,.55)":"rgba(94,113,137,.38)";ctx.lineWidth=2;ctx.stroke();
+  ctx.textBaseline="alphabetic";ctx.textAlign="left";
+  ctx.fillStyle="#8e9aab";ctx.font="800 16px -apple-system,BlinkMacSystemFont,sans-serif";
+  ctx.fillText("TIME LEFT  ·  剩余时间",68,72);
+  ctx.fillStyle=col;ctx.globalAlpha=pulse;
+  ctx.font="900 76px -apple-system,BlinkMacSystemFont,'Arial Narrow',sans-serif";
+  var txt=remain.toFixed(1);
+  ctx.fillText(txt,66,152);
+  var tw=ctx.measureText(txt).width;
+  ctx.globalAlpha=1;ctx.fillStyle="#b7a582";ctx.font="800 22px -apple-system,BlinkMacSystemFont,sans-serif";ctx.fillText("SEC",72+tw,150);
+  ctx.textAlign="right";ctx.fillStyle="#fff7e6";ctx.font="800 19px -apple-system,sans-serif";
+  var shownRound=Math.max(1,s.round||1);
+  ctx.fillText("STOP "+shownRound+" / "+TOTAL,651,76);
+  var x0=378,x1=650,y=98,seg=10,gap=4,sw=(x1-x0-gap*(seg-1))/seg;
+  var filled=Math.ceil(remain/ROUND_SECONDS*seg-0.001);
+  for(var i=0;i<seg;i++){
+    ctx.fillStyle=i<filled?col:"rgba(45,58,72,.9)";
+    rr(x0+i*(sw+gap),y,sw,18,6);ctx.fill();
+  }
+  ctx.fillStyle="#8e9aab";ctx.textAlign="right";ctx.font="600 15px -apple-system,'Microsoft YaHei',sans-serif";
+  ctx.fillText("每一站只有十秒  ·  8 STOPS TO WAKE UP",651,146);
+  var dots=s.results.slice();
+  var startX=360-(TOTAL-1)*11;
+  for(var d=0;d<TOTAL;d++){
+    var cx=startX+d*22,cy=205;
+    if(d<dots.length){
+      var ok=dots[d]==="ok"||dots[d]==="perfect";
+      ctx.fillStyle=ok?"#34d399":"#ff5a52";
+      ctx.beginPath();ctx.arc(cx,cy,6,0,Math.PI*2);ctx.fill();
+    }else if(d===dots.length&&s.screen==="play"){
+      ctx.strokeStyle="#ffbd4a";ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,7,0,Math.PI*2);ctx.stroke();
+    }else{
+      ctx.fillStyle="#2a3644";ctx.beginPath();ctx.arc(cx,cy,5,0,Math.PI*2);ctx.fill();
+    }
+  }
+}
+function drawBottomHUD(now){
+  ctx.textBaseline="middle";
+  ctx.textAlign="left";ctx.fillStyle="rgba(180,195,213,.72)";ctx.font="700 17px -apple-system,sans-serif";
+  ctx.fillText(s.braking?"BRAKING":"ROLLING",40,1080);
+  ctx.textAlign="right";ctx.fillStyle="#ffbd4a";ctx.font="800 20px -apple-system,sans-serif";
+  ctx.fillText(Math.round(s.v*.62)+" km/h",680,1080);
+  if(s.messageT>0&&s.message&&s.screen==="play"){
+    var k=clamp(s.messageT*2.2,0,1);
+    var good=s.messageKind==="good";
+    ctx.globalAlpha=k;
+    ctx.fillStyle="rgba(8,13,20,.9)";rr(70,1124,580,124,26);ctx.fill();
+    ctx.strokeStyle=good?"rgba(52,211,153,.6)":"rgba(255,90,82,.6)";ctx.lineWidth=2;ctx.stroke();
+    ctx.textAlign="center";ctx.fillStyle=good?"#6ff0b8":"#ff8179";
+    ctx.font="900 34px -apple-system,'Microsoft YaHei',sans-serif";ctx.fillText(s.resultLabel,360,1162);
+    ctx.fillStyle="#fff7e6";ctx.font="700 23px -apple-system,'Microsoft YaHei',sans-serif";ctx.fillText(s.message,360,1210);
+    ctx.globalAlpha=1;
+  }else{
+    var active=s.braking&&s.state==="drive";
+    ctx.fillStyle=active?"rgba(245,158,11,.20)":"rgba(255,255,255,.035)";
+    rr(96,1124,528,124,28);ctx.fill();
+    ctx.strokeStyle=active?"#ffbd4a":"rgba(120,137,158,.45)";ctx.lineWidth=active?3:2;
+    if(active){ctx.shadowColor="rgba(245,158,11,.5)";ctx.shadowBlur=24;}
+    ctx.stroke();ctx.shadowBlur=0;
+    ctx.textAlign="center";ctx.fillStyle=active?"#ffd187":"#aab5c4";
+    ctx.font="800 25px -apple-system,'Microsoft YaHei',sans-serif";
+    ctx.fillText(active?"刹 车 中":"按住刹车 · 松开放行",360,1169);
+    ctx.fillStyle="#7f8b9c";ctx.font="700 15px -apple-system,BlinkMacSystemFont,sans-serif";
+    ctx.fillText(active?"BRAKING":"HOLD TO BRAKE  /  RELEASE TO ROLL",360,1211);
+  }
+}
+function draw(now){
+  ctx.clearRect(0,0,W,H);
+  ctx.save();
+  if(s.shake>0){ctx.translate((Math.random()-.5)*s.shake,(Math.random()-.5)*s.shake);}
+  drawSky();
+  drawRoad();
+  drawBay(now);
+  drawSmokeAndTrail();
+  drawCar(now);
+  drawTimer(now);
+  drawBottomHUD(now);
+  if(s.flash>0&&s.flashColor){
+    ctx.fillStyle=s.flashColor;ctx.fillRect(0,0,W,H);
+  }
+  ctx.restore();
+}
+function loop(now){
+  var dt=Math.max(0,Math.min(0.034,(now-last)/1000||0));last=now;
+  update(dt);draw(now/1000);
+  requestAnimationFrame(loop);
+}
+draw(performance.now()/1000);
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

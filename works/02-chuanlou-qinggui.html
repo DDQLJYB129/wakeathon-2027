@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>穿楼轻轨 · 重庆李子坝 · 雾客松 2027 游戏赛道作品</title>
+<style>
+  :root{ --bg:#07101f; --neon:#57e6ff; --gold:#ffcf5c; --green:#4ade80; --red:#ff5d73; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; background:radial-gradient(1200px 600px at 50% -10%, #14325a 0%, #07101f 55%, #04080f 100%); color:#e8f3ff; font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif; }
+  .wrap{ max-width:1000px; margin:0 auto; padding:18px 14px 30px; }
+  header{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  h1{ font-size:22px; margin:0; letter-spacing:1px; }
+  h1 span{ color:var(--gold); }
+  .tag{ font-size:12px; color:#9fc4e8; border:1px solid #2b4a6e; border-radius:999px; padding:2px 10px; }
+  .stage{ position:relative; margin-top:12px; border-radius:14px; overflow:hidden; border:1px solid #234362; box-shadow:0 12px 40px rgba(0,0,0,.45); }
+  canvas{ display:block; width:100%; height:auto; background:#07101f; touch-action:manipulation; }
+  .bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:10px; }
+  button{ font:inherit; border-radius:10px; border:1px solid #2f5c84; background:#12314f; color:#e8f3ff; padding:8px 16px; cursor:pointer; }
+  button.primary{ background:linear-gradient(135deg,#2ec5ff,#2a7fff); border-color:#57c8ff; font-weight:700; color:#03101f; }
+  button:disabled{ opacity:.45; cursor:default; }
+  .hint{ font-size:13px; color:#9fc4e8; line-height:1.7; flex:1 1 320px; }
+  .foot{ margin-top:14px; font-size:12px; color:#7ea3c4; line-height:1.8; }
+  .kbd{ display:inline-block; border:1px solid #3a5f84; border-bottom-width:2px; border-radius:6px; padding:0 6px; font-size:12px; color:#cfe6ff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>穿楼轻轨 <span>· 重庆李子坝</span></h1>
+    <div><span class="tag">雾客松 2027 · 第二志愿：游戏</span> <span class="tag">团队：待到秋来九月八</span></div>
+  </header>
+  <div class="stage"><canvas id="game" width="960" height="600" aria-label="穿楼轻轨小游戏画面"></canvas></div>
+  <div class="bar">
+    <button id="btnMain" class="primary">开始发车</button>
+    <button id="btnMute">声音：开</button>
+    <div class="hint"><span class="kbd">空格</span> / <span class="kbd">点击画面</span> = 让列车穿过 8 楼站台窗口。绿色窗口内按下=穿楼成功；撞墙或漏过扣 1 颗心，3 颗心用完收班。每次成功，车速更快、窗口更窄。</div>
+  </div>
+  <div class="foot">
+    <b>玩法一句话：</b>重庆 2 号线从居民楼 8 楼穿过去——列车是节奏，窗口是心跳，你只要在「刚好穿楼」的那一下按下。<br>
+    <b>AI 使用披露：</b>本作品为原创网页小游戏（单个 HTML 文件、离线可玩、零外部依赖）；AI 用于辅助构思、文案与代码打磨，游戏内「车速/窗口」为本地确定性算法，不含联网模型。所有画面均由 Canvas 现场绘制，无外部图片/字体/音频素材。
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var cvs = document.getElementById('game');
+  var ctx = cvs.getContext('2d');
+  var W = 960, H = 600;
+  var GROUND = 560, FLOOR_H = 40;
+  var TRACK_Y = GROUND - 8 * FLOOR_H + FLOOR_H / 2; // 8楼中线 = 260
+  var BLD_L = 520, BLD_R = 900;
+
+  var S = {
+    mode: 'idle', score: 0, best: 0, lives: 3, combo: 0, maxCombo: 0, level: 0,
+    speed: 0, headX: 0, zone: null, msg: '', msgT: 0, flash: 0, muted: false, last: 0
+  };
+  try { S.best = parseInt(localStorage.getItem('clk_best') || '0', 10) || 0; } catch (e) { S.best = 0; }
+
+  // ---------- 纯逻辑（可单测） ----------
+  function judgeHit(headX, z) { return headX >= z.l && headX <= z.r; }
+  function zoneWidth(level) { return Math.max(70, 150 - level * 8); }
+  function speedFor(level) { return Math.min(900, 380 + level * 38); }
+  function newZone(level, rand) {
+    var w = zoneWidth(level);
+    var rnd = (typeof rand === 'function') ? rand() : Math.random();
+    var l = BLD_L + 60 + rnd * (BLD_R - BLD_L - 120 - w);
+    return { l: l, r: l + w, w: w };
+  }
+
+  function fmt(n) { return Math.round(n); }
+
+  function resetTrain() {
+    S.headX = -120;
+    S.zone = newZone(S.level);
+    S.speed = speedFor(S.level);
+  }
+
+  function startGame() {
+    S.mode = 'running'; S.score = 0; S.lives = 3; S.combo = 0; S.maxCombo = 0; S.level = 0;
+    resetTrain(); S.msg = '发车！等列车开进绿色窗口再按'; S.msgT = 1.6;
+    document.getElementById('btnMain').textContent = '重新发车';
+  }
+
+  function gameOver() {
+    S.mode = 'over'; S.msg = '收班！本局 ' + S.score + ' 分';
+    if (S.score > S.best) { S.best = S.score; try { localStorage.setItem('clk_best', String(S.best)); } catch (e) {} }
+    document.getElementById('btnMain').textContent = '再来一局';
+  }
+
+  function beep(freq, dur, type) {
+    if (S.muted) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!window.__ac) window.__ac = new AC();
+      var ac = window.__ac;
+      if (ac.state === 'suspended') ac.resume();
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'sine'; o.frequency.value = freq;
+      g.gain.value = 0.06; o.connect(g); g.connect(ac.destination);
+      o.start(); setTimeout(function () { try { o.stop(); } catch (e) {} }, dur || 90);
+    } catch (e) {}
+  }
+
+  function press() {
+    if (S.mode === 'idle' || S.mode === 'over') { startGame(); return; }
+    if (S.mode !== 'running') return;
+    if (judgeHit(S.headX, S.zone)) {
+      S.score += 1; S.combo += 1; if (S.combo > S.maxCombo) S.maxCombo = S.combo;
+      S.level += 1; S.flash = 0.35;
+      S.msg = '穿楼成功！ +1'; S.msgT = 0.9; beep(880, 80, 'triangle');
+      resetTrain();
+    } else {
+      S.lives -= 1; S.combo = 0; S.flash = -0.3;
+      S.msg = S.headX < S.zone.l ? '早了！还没到窗口' : '晚了！撞墙了';
+      S.msgT = 1.0; beep(150, 160, 'sawtooth');
+      if (S.lives <= 0) { gameOver(); } else { resetTrain(); }
+    }
+  }
+
+  // ---------- 绘制 ----------
+  function drawBackdrop() {
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#0b1c34'); g.addColorStop(0.55, '#0d2743'); g.addColorStop(1, '#071322');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // 江面
+    ctx.fillStyle = 'rgba(46,150,210,0.18)';
+    ctx.fillRect(0, GROUND + 20, W, H - GROUND - 20);
+    // 远处山影
+    ctx.fillStyle = 'rgba(10,40,70,0.9)';
+    ctx.beginPath(); ctx.moveTo(0, GROUND);
+    ctx.lineTo(120, 400); ctx.lineTo(260, 470); ctx.lineTo(420, 360); ctx.lineTo(560, 470);
+    ctx.lineTo(700, 420); ctx.lineTo(860, 480); ctx.lineTo(960, 430); ctx.lineTo(960, GROUND); ctx.closePath(); ctx.fill();
+    // 星星
+    ctx.fillStyle = 'rgba(200,230,255,0.5)';
+    for (var i = 0; i < 40; i++) { var x = (i * 97) % W, y = (i * 53) % 180; ctx.fillRect(x, y, 2, 2); }
+  }
+
+  function drawBuilding() {
+    var top = GROUND - 12 * FLOOR_H; // 12 层
+    ctx.fillStyle = '#12304e'; ctx.fillRect(BLD_L, top, BLD_R - BLD_L, GROUND - top);
+    ctx.strokeStyle = '#2a5b84'; ctx.lineWidth = 2; ctx.strokeRect(BLD_L, top, BLD_R - BLD_L, GROUND - top);
+    // 每层楼窗
+    for (var f = 1; f <= 11; f++) {
+      if (f === 8) continue;
+      var fy = GROUND - f * FLOOR_H;
+      ctx.fillStyle = '#0b2038'; ctx.fillRect(BLD_L + 8, fy + 6, BLD_R - BLD_L - 16, FLOOR_H - 12);
+      for (var c = 0; c < 8; c++) {
+        var lit = ((f * 7 + c * 13) % 5) < 2;
+        ctx.fillStyle = lit ? 'rgba(255,214,120,0.75)' : 'rgba(70,110,150,0.35)';
+        ctx.fillRect(BLD_L + 16 + c * 45, fy + 10, 26, 18);
+      }
+    }
+    // 8 楼：李子坝站（轨道层）——深色站台带 + 车门底
+    ctx.fillStyle = '#0a1f36'; ctx.fillRect(BLD_L, TRACK_Y - FLOOR_H / 2, BLD_R - BLD_L, FLOOR_H);
+    ctx.strokeStyle = '#2f6f9e'; ctx.lineWidth = 1; ctx.strokeRect(BLD_L, TRACK_Y - FLOOR_H / 2, BLD_R - BLD_L, FLOOR_H);
+    // 站名
+    ctx.fillStyle = '#ffd166'; ctx.font = 'bold 14px "Microsoft YaHei",sans-serif';
+    ctx.textAlign = 'left'; ctx.fillText('李子坝站 · 8F', BLD_L + 6, TRACK_Y - FLOOR_H / 2 - 6);
+    // 轨道线
+    ctx.strokeStyle = '#9fb7cc'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, TRACK_Y + 14); ctx.lineTo(W, TRACK_Y + 14); ctx.stroke();
+    // 目标窗口
+    var z = S.zone;
+    if (z) {
+      var rx = z.l, rw = z.r - z.l;
+      var grd = ctx.createLinearGradient(rx, TRACK_Y - 22, rx, TRACK_Y + 24);
+      grd.addColorStop(0, 'rgba(74,222,128,0.25)'); grd.addColorStop(1, 'rgba(74,222,128,0.65)');
+      ctx.fillStyle = grd; ctx.fillRect(rx, TRACK_Y - 24, rw, 48);
+      ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2; ctx.strokeRect(rx, TRACK_Y - 24, rw, 48);
+      ctx.fillStyle = '#bbf7d0'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('穿楼窗口', rx + rw / 2, TRACK_Y - 30);
+    }
+  }
+
+  function drawTrain() {
+    var hx = S.headX; if (hx < -100 || hx > W + 100) return;
+    var w = 88, h = 26, x = hx - w, y = TRACK_Y - 14;
+    ctx.fillStyle = '#dff3ff';
+    roundRect(x, y, w, h, 6); ctx.fill();
+    ctx.fillStyle = '#2a7fff'; ctx.fillRect(x, y + h - 5, w, 5);
+    ctx.fillStyle = '#0a2a4d';
+    for (var i = 0; i < 4; i++) ctx.fillRect(x + 8 + i * 20, y + 5, 12, 10);
+    // 车头灯（= 判定点 hx）
+    ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(hx - 4, TRACK_Y, 5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+  }
+
+  function drawHud() {
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#cfe6ff'; ctx.font = 'bold 20px "Microsoft YaHei",sans-serif';
+    ctx.fillText('得分 ' + S.score, 22, 34);
+    ctx.font = '15px "Microsoft YaHei",sans-serif'; ctx.fillStyle = '#9fc4e8';
+    ctx.fillText('连击 ' + S.combo + '　车速 ' + fmt(S.speed) + '　最佳 ' + S.best, 22, 58);
+    // 生命
+    for (var i = 0; i < 3; i++) {
+      ctx.fillStyle = i < S.lives ? '#ff5d73' : 'rgba(255,93,115,0.25)';
+      ctx.beginPath(); ctx.arc(W - 40 - i * 30, 30, 10, 0, Math.PI * 2); ctx.fill();
+    }
+    // 提示语
+    if (S.msgT > 0) {
+      ctx.textAlign = 'center'; ctx.font = 'bold 28px "Microsoft YaHei",sans-serif';
+      ctx.fillStyle = S.flash >= 0 ? '#9cffbe' : '#ff9db0';
+      ctx.fillText(S.msg, W / 2, 120);
+    }
+    if (S.mode === 'idle') {
+      ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(4,10,20,0.55)'; ctx.fillRect(0, 200, W, 150);
+      ctx.fillStyle = '#ffd166'; ctx.font = 'bold 34px "Microsoft YaHei",sans-serif';
+      ctx.fillText('穿楼轻轨 · 李子坝 8F', W / 2, 260);
+      ctx.fillStyle = '#cfe6ff'; ctx.font = '17px "Microsoft YaHei",sans-serif';
+      ctx.fillText('按 空格 / 点击画面 开始发车：在绿色窗口内按下，让列车刚好穿楼', W / 2, 300);
+      ctx.fillText('3 颗心，越穿越快，窗口越窄 —— 看看你能穿几班', W / 2, 328);
+    }
+    if (S.mode === 'over') {
+      ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(4,10,20,0.6)'; ctx.fillRect(0, 180, W, 190);
+      ctx.fillStyle = '#ffd166'; ctx.font = 'bold 36px "Microsoft YaHei",sans-serif';
+      ctx.fillText('本局 ' + S.score + ' 分 · 最高连击 ' + S.maxCombo, W / 2, 250);
+      ctx.fillStyle = '#cfe6ff'; ctx.font = '18px "Microsoft YaHei",sans-serif';
+      ctx.fillText('最佳纪录 ' + S.best + ' 分', W / 2, 290);
+      ctx.fillText('按 空格 / 点击画面 再来一局', W / 2, 330);
+    }
+  }
+
+  function draw() {
+    drawBackdrop();
+    drawBuilding();
+    drawTrain();
+    drawHud();
+    if (S.flash !== 0) {
+      ctx.fillStyle = S.flash > 0 ? 'rgba(74,222,128,' + Math.min(0.25, S.flash) + ')' : 'rgba(255,93,115,' + Math.min(0.25, -S.flash) + ')';
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  function loop(ts) {
+    if (!S.last) S.last = ts;
+    var dt = Math.min(0.05, (ts - S.last) / 1000); S.last = ts;
+    if (S.mode === 'running') {
+      S.headX += S.speed * dt;
+      if (S.headX > W + 80) {
+        // 漏过
+        S.lives -= 1; S.combo = 0; S.flash = -0.3;
+        S.msg = '漏了！列车冲过头了'; S.msgT = 1.0; beep(180, 140, 'square');
+        if (S.lives <= 0) gameOver(); else resetTrain();
+      }
+    }
+    if (S.msgT > 0) S.msgT -= dt;
+    if (S.flash > 0) S.flash = Math.max(0, S.flash - dt); else if (S.flash < 0) S.flash = Math.min(0, S.flash + dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  // ---------- 交互 ----------
+  function onKey(e) { if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); press(); } }
+  window.addEventListener('keydown', onKey);
+  cvs.addEventListener('pointerdown', function (e) { e.preventDefault(); press(); });
+  document.getElementById('btnMain').addEventListener('click', function (e) { e.stopPropagation(); press(); });
+  document.getElementById('btnMute').addEventListener('click', function () {
+    S.muted = !S.muted; this.textContent = '声音：' + (S.muted ? '关' : '开');
+  });
+
+  // ---------- 自测钩子（供自动化验收） ----------
+  window.__selftest = function () {
+    var out = [];
+    var z0 = newZone(0, function () { return 0.5; });
+    out.push(['zone0 中心命中', judgeHit((z0.l + z0.r) / 2, z0) === true]);
+    out.push(['zone0 左外侧不中', judgeHit(z0.l - 1, z0) === false]);
+    out.push(['zone0 右外侧不中', judgeHit(z0.r + 1, z0) === false]);
+    out.push(['zone0 宽 150', Math.round(z0.w) === 150]);
+    out.push(['zone 始终在楼内', (function () { for (var i = 0; i < 200; i++) { var z = newZone(i % 30); if (z.l < BLD_L || z.r > BLD_R || z.w < 70) return false; } return true; })()]);
+    out.push(['窗口最窄 70', zoneWidth(30) === 70]);
+    out.push(['车速封顶 900', speedFor(99) === 900]);
+    var pass = out.filter(function (o) { return o[1]; }).length;
+    return { pass: pass, total: out.length, details: out };
+  };
+
+  resetS();
+  function resetS() { S.speed = speedFor(0); S.zone = newZone(0); }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

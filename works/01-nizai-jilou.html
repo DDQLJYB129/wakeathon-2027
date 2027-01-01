@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>你在几楼 · 重庆折叠带路卡</title>
+<meta name="description" content="你在几楼 · 重庆折叠带路卡：把重庆的楼层坐标折叠成一张能一步步走的带路卡。">
+<link rel="icon" href="data:,">
+<style>
+/* 你在几楼 · 重庆折叠带路卡 —— 纸墨 + 朱砂红视觉（无外部字体、无动画库） */
+:root {
+  --bg: #F3EFE8;
+  --surface: #FFFFFF;
+  --paper: #F8F4EA;
+  --ink: #11151C;
+  --ink-2: #3F4652;
+  --ink-3: #6B7280;
+  --line: #DED8CC;
+  --line-strong: #C9C2B5;
+  --accent: #9E3B2E;
+  --accent-weak: #F6E9E6;
+  --ok: #2F6B4F;
+  --ok-bg: #EDF4EF;
+  --warn: #8A5A00;
+  --warn-bg: #FBF3E2;
+  --danger: #B42318;
+  --radius: 10px;
+  --radius-s: 6px;
+  --shadow: 0 1px 2px rgba(20, 24, 31, .06);
+  --font: -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p { margin: 0; }
+button, textarea, input { font-family: inherit; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* 顶栏 */
+.topbar { background: var(--surface); border-bottom: 1px solid var(--line); }
+.topbar-inner {
+  max-width: 1080px; margin: 0 auto; padding: 10px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+  width: 34px; height: 34px; border-radius: 8px;
+  background: var(--ink); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 17px; font-weight: 700; flex-shrink: 0;
+}
+.brand-text { display: flex; flex-direction: column; line-height: 1.3; }
+.brand-text strong { font-size: 15px; font-weight: 700; letter-spacing: .02em; }
+.brand-sub { font-size: 12px; color: var(--ink-3); }
+.status-group { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.pill {
+  display: inline-flex; align-items: center; height: 26px; padding: 0 10px;
+  border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink-2); font-size: 12px;
+  white-space: nowrap;
+}
+.pill-ok { border-color: #BFD8C8; background: var(--ok-bg); color: var(--ok); }
+.pill-warn { border-color: #E7D3A8; background: var(--warn-bg); color: var(--warn); }
+
+/* 页面 */
+.page { max-width: 1080px; margin: 0 auto; padding: 32px 24px 56px; }
+.hero { padding: 8px 0 24px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; color: var(--accent); margin-bottom: 8px; }
+.hero h1 { font-size: 36px; line-height: 1.25; letter-spacing: -0.02em; font-weight: 700; }
+.hero-em { color: var(--accent); }
+.hero-sub { margin-top: 12px; max-width: 760px; color: var(--ink-2); font-size: 15px; }
+.hero-note { margin-top: 8px; font-size: 12px; color: var(--ink-3); }
+
+/* 面板与按钮 */
+.panel {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 20px 24px; margin-bottom: 24px;
+}
+.panel-head, .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.panel-head h2, .card-head h2 { font-size: 16px; font-weight: 700; }
+.hint { font-size: 12px; color: var(--ink-3); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 40px; padding: 0 18px; border-radius: var(--radius-s);
+  font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid transparent;
+  transition: background .15s ease-out, border-color .15s ease-out, color .15s ease-out;
+}
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: #873126; }
+.btn-secondary { background: var(--surface); border-color: var(--line-strong); color: var(--ink); }
+.btn-secondary:hover:not(:disabled) { border-color: var(--ink-2); }
+.btn-text { background: transparent; color: var(--ink-2); padding: 0 10px; font-weight: 500; }
+.btn-text:hover:not(:disabled) { color: var(--accent); }
+.error { margin-top: 10px; color: var(--danger); font-size: 13px; }
+.tiny { font-size: 12px; color: var(--ink-3); line-height: 1.6; }
+
+/* 路线选择 */
+.route-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.route-card {
+  display: flex; flex-direction: column; gap: 2px; text-align: left;
+  background: #FFFEFB; border: 1px solid var(--line); border-radius: 10px;
+  padding: 12px 14px; cursor: pointer; color: var(--ink); font-family: inherit;
+  transition: border-color .15s ease-out, background .15s ease-out;
+}
+.route-card:hover { border-color: var(--accent); }
+.route-card[aria-pressed="true"] {
+  border-color: var(--accent); background: var(--accent-weak);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.route-id { font-size: 11px; color: var(--accent); font-weight: 700; letter-spacing: .08em; }
+.route-title { font-size: 15px; font-weight: 700; line-height: 1.4; }
+.route-fromto { font-size: 12px; color: var(--ink-2); }
+.route-tag { font-size: 12px; color: var(--ink-3); }
+
+/* 路线标题区 */
+.route-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin: 2px 0 14px; flex-wrap: wrap; }
+.route-kicker { font-size: 12px; color: var(--accent); letter-spacing: .08em; margin-bottom: 2px; }
+.route-head h2 { font-size: 26px; font-weight: 700; line-height: 1.3; }
+.route-tagline { color: var(--ink-2); font-size: 14px; margin-top: 4px; }
+.route-io { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.io-pill {
+  display: inline-flex; align-items: center; padding: 4px 10px;
+  border: 1px solid var(--line-strong); border-radius: 999px;
+  background: var(--surface); font-size: 12px; color: var(--ink-2); white-space: nowrap;
+}
+.io-arrow { color: var(--accent); font-weight: 700; }
+
+/* 路线主体：高度尺 + 步卡 */
+.route-layout { display: grid; grid-template-columns: 122px minmax(0, 1fr); gap: 16px; align-items: start; }
+.route-main { min-width: 0; }
+.ruler-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 14px 10px 12px; position: sticky; top: 12px;
+}
+.ruler-head { display: flex; flex-direction: column; gap: 2px; align-items: center; margin-bottom: 10px; text-align: center; }
+.ruler-title { font-size: 13px; font-weight: 700; }
+.ruler-sub { font-size: 11px; color: var(--ink-3); }
+.ruler { display: flex; flex-direction: column; }
+.ruler-cell {
+  position: relative; margin-left: 7px; padding-left: 12px; height: 18px;
+  display: flex; align-items: center; font-size: 11px; color: var(--ink-3);
+  border-left: 2px dotted var(--line); white-space: nowrap;
+}
+.ruler-cell::before {
+  content: ""; position: absolute; left: -6px; top: 50%; width: 8px; height: 8px;
+  margin-top: -4px; border-radius: 50%; background: var(--surface);
+  border: 1.5px solid var(--line-strong); box-sizing: border-box;
+}
+.ruler-cell.is-visited { color: var(--ink-2); }
+.ruler-cell.is-visited::before { background: var(--accent-weak); border-color: var(--accent); }
+.ruler-cell.is-current { color: var(--accent); font-weight: 700; }
+.ruler-cell.is-current::before { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 3px rgba(158, 59, 46, .16); }
+.ruler-stop {
+  position: relative; margin-left: 7px; padding: 8px 0 8px 12px;
+  border-left: 2px dotted var(--line); font-size: 12px; color: var(--ink-3); line-height: 1.45;
+}
+.ruler-stop::before {
+  content: ""; position: absolute; left: -6px; top: 12px; width: 8px; height: 8px;
+  border-radius: 50%; background: var(--surface); border: 1.5px solid var(--line-strong); box-sizing: border-box;
+}
+.ruler-stop.is-visited { color: var(--ink-2); }
+.ruler-stop.is-visited::before { background: var(--accent-weak); border-color: var(--accent); }
+.ruler-stop.is-current { color: var(--accent); font-weight: 700; }
+.ruler-stop.is-current::before { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 3px rgba(158, 59, 46, .16); }
+.ruler-now {
+  font-size: 11px; color: var(--ink-2); text-align: center;
+  margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 8px; line-height: 1.5;
+}
+
+.step-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 20px 22px; margin-bottom: 16px;
+}
+.step-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+.step-index { font-size: 12px; color: var(--ink-3); letter-spacing: .04em; }
+.badge {
+  display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+  background: #F1EEE7; color: var(--ink-2); font-size: 12px; white-space: nowrap;
+}
+.badge-accent { background: var(--accent-weak); color: #7A2C22; }
+.floor-row { display: flex; align-items: center; gap: 18px; margin: 4px 0 14px; flex-wrap: wrap; }
+.floor-big { font-size: 46px; font-weight: 700; line-height: 1.05; color: var(--accent); letter-spacing: -0.02em; white-space: nowrap; }
+.floor-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.floor-label, .block-label, .trap-label, .sources-title { font-size: 11px; color: var(--ink-3); letter-spacing: .06em; }
+.floor-meta strong { font-size: 17px; font-weight: 600; color: var(--ink); }
+.step-block { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-s); padding: 10px 12px; margin-bottom: 10px; }
+.step-block p { font-size: 14px; color: var(--ink); margin-top: 2px; }
+.say {
+  margin: 0 0 10px; padding: 10px 14px; border-left: 3px solid var(--ink);
+  background: #FAF8F3; font-size: 15px; line-height: 1.7; color: var(--ink); border-radius: 0 6px 6px 0;
+}
+.trap { border: 1px dashed #D8B48A; background: var(--warn-bg); border-radius: var(--radius-s); padding: 10px 12px; margin-bottom: 10px; }
+.trap p { font-size: 13.5px; color: #5C3D00; margin-top: 2px; }
+.src-line { font-size: 12px; color: var(--ink-3); word-break: break-all; }
+.src-line a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; }
+.src-line a:hover { color: var(--accent); }
+.step-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.step-dots { display: flex; gap: 8px; }
+.step-dot {
+  width: 26px; height: 10px; border-radius: 999px; border: 1px solid var(--line-strong);
+  background: var(--surface); padding: 0; cursor: pointer;
+}
+.step-dot.is-visited { background: #E7D7D2; border-color: #D5B3AB; }
+.step-dot.is-current { background: var(--accent); border-color: var(--accent); }
+
+/* 卡片与折叠剖面图 */
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 18px 20px; margin-bottom: 16px;
+}
+.profile-wrap svg { width: 100%; height: auto; display: block; border-radius: 8px; }
+.svg-paper { fill: #FBF8F0; stroke: #E4DDD0; stroke-width: 1.5; }
+.svg-sketch { fill: none; stroke: #2A2F36; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.svg-thin { fill: none; stroke: #6B7280; stroke-width: 1.3; stroke-linecap: round; }
+.svg-fill-building { fill: #F4EDE0; }
+.svg-window { fill: #E9DFC9; stroke: none; }
+.svg-accent-line { fill: none; stroke: #9E3B2E; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.svg-label { font-family: var(--font); font-size: 15px; font-weight: 700; fill: #11151C; }
+.svg-note-ink { font-family: var(--font); font-size: 12px; fill: #3F4652; }
+.svg-note-accent { font-family: var(--font); font-size: 12px; font-weight: 600; fill: #9E3B2E; }
+.svg-big { font-family: var(--font); font-size: 26px; font-weight: 700; fill: #9E3B2E; letter-spacing: -0.02em; }
+.svg-floor-tag { font-family: var(--font); font-size: 11px; font-weight: 700; fill: #9E3B2E; }
+.profile-empty {
+  border: 1px dashed var(--line-strong); border-radius: var(--radius-s);
+  padding: 14px; font-size: 13px; color: var(--ink-2); background: var(--paper);
+}
+#profileNote { margin-top: 8px; }
+.route-sources { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 10px; }
+.source-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
+.source-list li { font-size: 12px; color: var(--ink-3); word-break: break-all; }
+.source-list a { color: var(--ink-2); }
+.source-list a:hover { color: var(--accent); }
+
+/* 追问 */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.chip-btn {
+  background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink);
+  cursor: pointer; padding: 7px 12px; font-size: 13px; border-radius: 8px;
+}
+.chip-btn:hover { border-color: var(--accent); color: var(--accent); }
+.ask-row { display: flex; gap: 8px; }
+.ask-row input {
+  flex: 1; min-width: 0; height: 42px; border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s); padding: 0 12px; font-size: 14px; color: var(--ink); background: #FFFEFB;
+}
+.ask-row input::placeholder { color: var(--ink-3); }
+.ask-options { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+.toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-2); cursor: pointer; }
+.toggle input { width: 16px; height: 16px; accent-color: var(--accent); flex-shrink: 0; }
+.answer-box { margin-top: 12px; border: 1px solid var(--line); border-radius: var(--radius-s); padding: 12px 14px; background: #FAF8F3; }
+.answer-label-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+.answer-label { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.answer-label.is-preset { background: #EFEAE0; color: #4B3E2E; border: 1px solid #D8CEBC; }
+.answer-label.is-ai { background: var(--ok-bg); color: var(--ok); border: 1px solid #BFD8C8; }
+.answer-sub { font-size: 12px; color: var(--ink-3); }
+.answer-text { font-size: 14px; line-height: 1.75; color: var(--ink); }
+.answer-meta { font-size: 12px; color: var(--ink-3); margin-top: 6px; word-break: break-word; }
+
+/* 挑战卡与证书 */
+.challenge-card > .tiny { margin-bottom: 10px; }
+.chq { border: 1px solid var(--line); border-radius: var(--radius-s); padding: 12px 14px; margin: 0 0 10px; background: #FFFEFB; }
+.chq legend { padding: 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+.chq-num { display: inline-block; color: var(--accent); font-size: 12px; margin-right: 6px; font-weight: 700; }
+.chq-opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.opt {
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-strong);
+  border-radius: 8px; padding: 6px 10px; font-size: 13px; cursor: pointer;
+  background: var(--surface); color: var(--ink);
+}
+.opt input { accent-color: var(--accent); }
+.opt:has(input:checked) { border-color: var(--accent); background: var(--accent-weak); color: #7A2C22; }
+.challenge-actions { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.cert { margin-top: 16px; }
+.cert-inner {
+  border: 2px solid var(--ink); border-radius: 12px; padding: 20px 22px; background: #FBF8F0;
+  position: relative; box-shadow: inset 0 0 0 4px #FBF8F0, inset 0 0 0 5px var(--line-strong);
+}
+.cert-kicker { font-size: 12px; color: var(--ink-3); letter-spacing: .12em; }
+.cert-stamp {
+  display: inline-flex; align-items: center; justify-content: center; margin: 10px 0 6px;
+  padding: 6px 16px; border: 2.5px solid var(--accent); color: var(--accent);
+  border-radius: 8px; font-size: 22px; font-weight: 800; letter-spacing: .12em;
+  transform: rotate(-2deg);
+}
+.cert-title { font-size: 20px; font-weight: 700; }
+.cert-score { font-size: 14px; color: var(--accent); font-weight: 700; margin-top: 2px; }
+.cert-msg { font-size: 14px; color: var(--ink-2); margin-top: 4px; }
+.cert-list { list-style: none; margin: 12px 0 0; padding: 10px 0 0; border-top: 1px dashed var(--line-strong); display: grid; gap: 8px; }
+.cert-list li { font-size: 13px; color: var(--ink-2); }
+.cert-ok { color: var(--ok); font-weight: 700; }
+.cert-bad { color: var(--danger); font-weight: 700; }
+.cert-explain { display: block; font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+.cert-foot { font-size: 11px; color: var(--ink-3); margin-top: 12px; border-top: 1px dashed var(--line-strong); padding-top: 8px; }
+
+/* 页脚 */
+.footer { max-width: 1080px; margin: 0 auto; padding: 0 24px 40px; color: var(--ink-3); }
+.footer p { font-size: 12px; line-height: 1.7; }
+.footer .tiny { margin-top: 2px; color: var(--ink-3); }
+#disclaimerText { font-size: 12.5px; color: var(--ink-2); }
+
+/* 响应式 */
+@media (max-width: 860px) {
+  .page { padding: 24px 16px 40px; }
+  .topbar-inner { padding: 10px 16px; flex-wrap: wrap; }
+  .hero h1 { font-size: 28px; }
+  .route-grid { grid-template-columns: 1fr 1fr; }
+  .route-layout { grid-template-columns: 1fr; }
+  .ruler-card { position: static; padding: 12px 14px; }
+  .ruler-head { flex-direction: row; justify-content: space-between; align-items: baseline; text-align: left; }
+  .ruler { flex-direction: row; flex-wrap: wrap; gap: 4px 6px; }
+  .ruler-cell { border-left: none; margin-left: 0; padding-left: 16px; height: 24px; }
+  .ruler-cell::before { left: 0; }
+  .ruler-stop { border-left: none; margin-left: 0; padding: 4px 0 4px 16px; }
+  .ruler-stop::before { left: 0; top: 9px; }
+  .ruler-now { text-align: left; }
+  .card, .panel { padding: 16px; }
+  .step-card { padding: 16px; }
+  .floor-big { font-size: 38px; }
+  .footer { padding: 0 16px 32px; }
+}
+@media (max-width: 560px) {
+  .route-grid { grid-template-columns: 1fr; }
+  .ask-row { flex-direction: column; align-items: stretch; }
+  .ask-row .btn { width: 100%; }
+  .step-nav .btn { padding: 0 12px; }
+  .cert-stamp { font-size: 19px; }
+  .cert-title { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .btn, .route-card { transition: none; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">楼</span>
+      <div class="brand-text">
+        <strong>你在几楼</strong>
+        <span class="brand-sub">重庆折叠带路卡 · 团队：待到秋来九月八</span>
+      </div>
+    </div>
+    <div class="status-group">
+      <span class="pill pill-ok" id="privacyPill">仅本机 127.0.0.1 · 不落盘</span>
+      <span class="pill" id="aiPill">正在检查大模型配置…</span>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <p class="eyebrow">AI × 文旅 · 重庆折叠带路卡</p>
+    <h1>在重庆，问路先问：<span class="hero-em">你在几楼？</span></h1>
+    <p class="hero-sub">别的导航告诉你「往哪走」，我们告诉你「你在几楼」。把「上 8 层出门是马路」的重庆，折叠成一张能一步步走的带路卡。</p>
+    <p class="hero-note">路线信息来自公开资料整理，出行以现场标识与官方交通信息为准。</p>
+  </section>
+
+  <section class="panel" aria-labelledby="routeTitle">
+    <div class="panel-head">
+      <h2 id="routeTitle">1. 选一条路线</h2>
+      <span class="hint">5 条折叠路线 · 每条 3 步 · 每步都有来源</span>
+    </div>
+    <div class="route-grid" id="routeList" role="list"></div>
+    <p class="error" id="routeError" role="alert" hidden></p>
+  </section>
+
+  <section id="routeSection" hidden aria-live="polite">
+    <div class="route-head">
+      <div>
+        <p class="route-kicker" id="routeKicker">路线</p>
+        <h2 id="routeName"></h2>
+        <p class="route-tagline" id="routeTagline"></p>
+      </div>
+      <div class="route-io" aria-label="路线起止">
+        <span class="io-pill" id="routeFrom"></span>
+        <span class="io-arrow" aria-hidden="true">→</span>
+        <span class="io-pill" id="routeTo"></span>
+      </div>
+    </div>
+
+    <div class="route-layout">
+      <aside class="ruler-card" aria-label="高度尺">
+        <div class="ruler-head">
+          <span class="ruler-title">高度尺</span>
+          <span class="ruler-sub" id="rulerSub"></span>
+        </div>
+        <div class="ruler" id="ruler"></div>
+        <p class="ruler-now" id="rulerNow"></p>
+      </aside>
+
+      <div class="route-main">
+        <article class="step-card" id="stepCard">
+          <div class="step-top">
+            <span class="step-index" id="stepIndex"></span>
+            <span class="badge badge-accent" id="stepFloorBadge">楼层步卡</span>
+          </div>
+          <div class="floor-row">
+            <div class="floor-big" id="stepFloor"></div>
+            <div class="floor-meta">
+              <span class="floor-label">脚下路面</span>
+              <strong id="stepRoad"></strong>
+            </div>
+          </div>
+          <div class="step-block">
+            <span class="block-label">往哪走</span>
+            <p id="stepMove"></p>
+          </div>
+          <blockquote class="say" id="stepSay"></blockquote>
+          <div class="trap">
+            <span class="trap-label">一个坑</span>
+            <p id="stepTrap"></p>
+          </div>
+          <p class="src-line">来源：<a id="stepSrc" href="#" target="_blank" rel="noopener noreferrer"></a></p>
+          <div class="step-nav">
+            <button type="button" class="btn btn-secondary" id="btnPrev">上一步</button>
+            <div class="step-dots" id="stepDots"></div>
+            <button type="button" class="btn btn-primary" id="btnNext">下一步</button>
+          </div>
+        </article>
+
+        <article class="card profile-card" id="profileCard">
+          <div class="card-head">
+            <h2>折叠剖面图</h2>
+            <span class="badge" id="profileBadge">手绘风示意 · 非按比例</span>
+          </div>
+
+          <div class="profile-wrap" id="profileR1" hidden>
+            <svg viewBox="0 0 760 300" role="img" aria-label="洪崖洞折叠剖面示意图：沧白路是 11 楼马路，嘉滨路是 1 楼马路，上下垂直高差近 40 米，千厮门大桥桥面接 11 楼">
+              <rect x="4" y="4" width="752" height="292" rx="14" class="svg-paper"/>
+              <path class="svg-sketch" d="M30 70 C 130 67, 300 73, 438 69"/>
+              <path class="svg-sketch" d="M468 70 C 548 63, 640 66, 728 70"/>
+              <path class="svg-thin" d="M596 40 L 596 69"/>
+              <path class="svg-thin" d="M596 42 L 512 68 M596 42 L 552 68 M596 42 L 634 67 M596 42 L 684 69"/>
+              <path class="svg-sketch svg-fill-building" d="M180 70 C 181 120, 179 190, 181 230 C 260 232, 350 228, 430 230 C 429 180, 431 120, 429 70 C 350 68, 260 72, 180 70 Z"/>
+              <path class="svg-thin" d="M188 99 C 260 98, 350 101, 422 99 M188 128 C 260 129, 350 127, 422 129 M188 157 C 260 156, 350 158, 422 157 M188 186 C 260 187, 350 185, 422 186 M188 212 C 260 211, 350 213, 422 212"/>
+              <rect class="svg-fill-building" x="262" y="116" width="140" height="66" rx="8"/>
+              <path class="svg-window" d="M200 106 h14 v11 h-14 z M228 106 h14 v11 h-14 z M256 106 h14 v11 h-14 z M370 106 h14 v11 h-14 z M398 106 h14 v11 h-14 z M200 135 h14 v11 h-14 z M228 135 h14 v11 h-14 z M256 135 h14 v11 h-14 z M370 135 h14 v11 h-14 z M398 135 h14 v11 h-14 z M200 164 h14 v11 h-14 z M256 164 h14 v11 h-14 z M370 164 h14 v11 h-14 z M398 164 h14 v11 h-14 z M200 192 h14 v11 h-14 z M228 192 h14 v11 h-14 z M370 192 h14 v11 h-14 z M398 192 h14 v11 h-14 z"/>
+              <path class="svg-sketch" d="M30 231 C 200 228, 500 233, 728 230"/>
+              <path class="svg-accent-line" d="M118 80 L 118 222"/>
+              <path class="svg-accent-line" d="M112 88 L 118 76 L 124 88 M112 214 L 118 226 L 124 214"/>
+              <text x="44" y="46" class="svg-label">11F · 沧白路（马路）</text>
+              <text x="44" y="90" class="svg-note-ink">平路进景区</text>
+              <text x="474" y="28" class="svg-note-accent">千厮门大桥桥面 · 接 11 楼</text>
+              <text x="44" y="262" class="svg-label">1F · 嘉滨路（马路）</text>
+              <text x="284" y="148" class="svg-big">洪崖洞</text>
+              <text x="282" y="170" class="svg-note-ink">楼里再叠着 10 层</text>
+              <text x="16" y="146" class="svg-note-accent">近 40 米</text>
+              <text x="16" y="164" class="svg-note-ink">垂直高差</text>
+              <text x="404" y="94" class="svg-floor-tag">11F</text>
+              <text x="404" y="222" class="svg-floor-tag">1F</text>
+              <text x="500" y="102" class="svg-note-ink">拍全景：回 11 楼走上桥</text>
+            </svg>
+          </div>
+
+          <div class="profile-wrap" id="profileR2" hidden>
+            <svg viewBox="0 0 760 300" role="img" aria-label="魁星楼折叠剖面示意图：魁星楼广场是 1 楼，平路走过连廊到高盛创富中心是 22 楼，临江门站 2 号口步行约 2 分钟">
+              <rect x="4" y="4" width="752" height="292" rx="14" class="svg-paper"/>
+              <path class="svg-sketch svg-fill-building" d="M70 140 C 71 180, 69 210, 70 240 C 150 238, 220 242, 300 240 L 300 140 C 220 138, 140 142, 70 140 Z"/>
+              <path class="svg-thin" d="M78 168 C 140 167, 220 169, 292 168 M78 196 C 140 197, 220 195, 292 196 M78 220 C 140 219, 220 221, 292 220"/>
+              <path class="svg-sketch svg-fill-building" d="M470 140 C 471 180, 469 210, 470 240 C 550 238, 620 242, 690 240 L 690 140 C 620 138, 540 142, 470 140 Z"/>
+              <path class="svg-thin" d="M478 168 C 540 167, 620 169, 682 168 M478 196 C 540 197, 620 195, 682 196 M478 220 C 540 219, 620 221, 682 220"/>
+              <path class="svg-sketch" d="M300 140 C 360 139, 410 141, 470 140"/>
+              <path class="svg-thin" d="M300 128 C 360 127, 410 129, 470 128 M320 128 L 320 140 M374 128 L 374 140 M428 128 L 428 140 M452 128 L 452 140"/>
+              <path class="svg-thin" d="M30 240 C 220 238, 540 242, 730 240"/>
+              <path class="svg-window" d="M92 176 h14 v10 h-14 z M124 176 h14 v10 h-14 z M156 176 h14 v10 h-14 z M492 176 h14 v10 h-14 z M524 176 h14 v10 h-14 z M556 176 h14 v10 h-14 z M588 176 h14 v10 h-14 z M620 176 h14 v10 h-14 z M652 176 h14 v10 h-14 z M92 204 h14 v10 h-14 z M156 204 h14 v10 h-14 z M492 204 h14 v10 h-14 z M556 204 h14 v10 h-14 z M620 204 h14 v10 h-14 z"/>
+              <text x="72" y="120" class="svg-label">魁星楼广场 · 1F</text>
+              <text x="484" y="120" class="svg-label">高盛创富中心 · 22F</text>
+              <text x="322" y="108" class="svg-note-accent">连廊（平路走过去）</text>
+              <text x="150" y="216" class="svg-big">1F</text>
+              <text x="530" y="216" class="svg-big">22F</text>
+              <text x="38" y="272" class="svg-note-ink">临江门站 2 号口步行约 2 分钟 → 魁星楼广场（1 楼）</text>
+              <text x="470" y="272" class="svg-note-accent">同一高度：一边 1F，一边 22F</text>
+            </svg>
+          </div>
+
+          <p class="profile-empty" id="profileEmpty" hidden>这条路线没有单独绘制剖面图：请看上方高度尺与楼层步卡（剖面图目前画了洪崖洞、魁星楼两张）。</p>
+          <p class="tiny" id="profileNote"></p>
+          <div class="route-sources">
+            <span class="sources-title">本路线全部来源</span>
+            <ul class="source-list" id="routeSources"></ul>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <article class="card ask-card" aria-labelledby="askTitle">
+      <div class="card-head">
+        <h2 id="askTitle">2. 追问：说说你的处境</h2>
+        <span class="badge" id="askModeBadge">预置问答优先</span>
+      </div>
+      <div class="chips" id="askChips"></div>
+      <div class="ask-row">
+        <label class="sr-only" for="askInput">输入你的处境</label>
+        <input id="askInput" type="text" maxlength="120" autocomplete="off" placeholder="例如：拖 28 寸箱子能走吗？带老人呢？下雨呢？">
+        <button type="button" class="btn btn-primary" id="btnAsk">问一句</button>
+      </div>
+      <div class="ask-options">
+        <label class="toggle"><input type="checkbox" id="askAI"><span>尝试 AI 回答（未配置或超时/校验失败会自动回退预置，并明示非 AI 生成）</span></label>
+        <span class="hint" id="askHint">预置回答来自路线包，不联网</span>
+      </div>
+      <p class="error" id="askError" role="alert" hidden></p>
+      <div class="answer-box" id="askAnswer" hidden>
+        <div class="answer-label-row">
+          <span class="answer-label" id="answerLabel"></span>
+          <span class="answer-sub" id="answerSub"></span>
+        </div>
+        <p class="answer-text" id="answerText"></p>
+        <p class="answer-meta" id="answerMeta"></p>
+      </div>
+    </article>
+
+    <article class="card challenge-card" aria-labelledby="challengeTitle">
+      <div class="card-head">
+        <h2 id="challengeTitle">3. 「你在几楼？」挑战卡</h2>
+        <span class="badge" id="challengeBadge">3 题 · 本地判分</span>
+      </div>
+      <p class="tiny">答完 3 题，出「重庆人认证」结果卡，可以截屏分享。</p>
+      <form id="challengeForm" novalidate>
+        <div id="challengeList"></div>
+        <p class="error" id="challengeError" role="alert" hidden></p>
+        <div class="challenge-actions">
+          <button type="submit" class="btn btn-primary" id="btnChallenge">交出我的答案</button>
+          <button type="button" class="btn btn-text" id="btnChallengeReset">重答</button>
+        </div>
+      </form>
+      <div class="cert" id="certCard" hidden>
+        <div class="cert-inner">
+          <p class="cert-kicker">「你在几楼？」挑战结果</p>
+          <div class="cert-stamp" id="certBadge">重庆人认证</div>
+          <p class="cert-title" id="certTitle"></p>
+          <p class="cert-score" id="certScore"></p>
+          <p class="cert-msg" id="certMsg"></p>
+          <ul class="cert-list" id="certList"></ul>
+          <p class="cert-foot" id="certFoot"></p>
+        </div>
+      </div>
+    </article>
+  </section>
+</main>
+
+<footer class="footer">
+  <p id="disclaimerText">路线信息来自公开资料整理，出行以现场标识与官方交通信息为准；AI 回答仅供参考。</p>
+  <p class="tiny" id="footerMeta">你在几楼 · 重庆折叠带路卡 · 团队「待到秋来九月八」</p>
+  <p class="tiny" id="footerBuild">版本 v0.2.0</p>
+  <p class="tiny">本页不保存你的输入：无 localStorage / sessionStorage，刷新即清空。</p>
+</footer>
+<script>window.__NIJILOU_STATIC__ = {"product": {"name": "你在几楼", "subtitle": "重庆折叠带路卡", "team": "待到秋来九月八"}, "version": "0.2.0", "updated": "2026-12-30", "disclaimer": "路线信息来自公开资料整理，出行以现场标识与官方交通信息为准；AI 回答仅供参考。", "order": ["R1", "R2", "R3", "R4", "R5"], "routes": [{"route_id": "R1", "title": "洪崖洞 → 千厮门大桥", "short": "洪崖洞", "from": "沧白路 · 11F", "to": "千厮门大桥 · 接 11F", "tagline": "上面是马路，下面也是马路", "ruler": {"kind": "floors", "top": 11, "bottom": 1}, "steps": [{"floor": "11F", "road": "沧白路", "move": "从沧白路（11 楼）平路进入洪崖洞景区", "say": "别的城市先找一楼，在重庆先问几楼：沧白路就是 11 楼，平路走进去就是洪崖洞。", "trap": "别按平面地图找“一楼入口”——你站着的沧白路就是 11 楼。", "src": "https://chinafortravelers.com/guides/hongyadong-night-view/"}, {"floor": "1F", "road": "嘉滨路", "move": "往下走到 1 楼，出口是嘉滨路", "say": "从 11 楼一路往下到 1 楼，脚下还是马路：嘉滨路。", "trap": "11 楼到 1 楼上下垂直高差近 40 米，别硬赶楼梯、别穿难走的鞋。", "src": "https://anjiatravel.com/how-to-get-around-chongqing"}, {"floor": "11F", "road": "千厮门大桥桥面", "move": "回到 11 楼，桥面接 11 楼，往千厮门大桥走", "say": "拍洪崖洞全景不用挤在 1 楼：回到 11 楼，桥面接 11 楼，直接上千厮门大桥。", "trap": "看完夜景别顺着人流下到 1 楼再找桥——桥在 11 楼那一头。", "src": "https://chongqing.guide/zh-Hant/guides/hongya-cave/"}], "questions": [{"q": "拖 28 寸箱子能走吗？", "keys": ["箱子", "行李", "拉杆箱", "28寸", "拖箱"], "a": "拖 28 寸箱子走这条线会吃力：沧白路 11 楼到嘉滨路 1 楼，上下垂直高差近 40 米。建议先轻装下到 1 楼，回 11 楼再上千厮门大桥（桥面接 11 楼），箱子别一路硬拖。"}, {"q": "带老人呢？", "keys": ["老人", "长辈", "爸妈", "父母", "爷爷", "奶奶", "腿脚"], "a": "带老人把节奏放慢：沧白路 11 楼是平路入口，嘉滨路 1 楼与 11 楼上下垂直高差近 40 米，少走台阶、多留休息时间；累了就减少往返层数。"}, {"q": "下雨呢？", "keys": ["下雨", "雨天", "雨伞", "雨具", "雨"], "a": "下雨先把沧白路 11 楼（平路进景区）当起点，看完尽早回 11 楼走千厮门大桥（桥面接 11 楼）；上下高差近 40 米，台阶湿滑时慢一点、带好雨具。"}, {"q": "赶时间呢？", "keys": ["赶时间", "来不及", "时间紧", "赶车", "快点", "很急"], "a": "赶时间就抓重点：从沧白路 11 楼平路进景区，拍完回 11 楼直接上千厮门大桥（桥面接 11 楼），别往返 1 楼，省掉近 40 米高差的上下。"}], "sources": ["https://chinafortravelers.com/guides/hongyadong-night-view/", "https://anjiatravel.com/how-to-get-around-chongqing", "https://chongqing.guide/zh-Hant/guides/hongya-cave/"]}, {"route_id": "R2", "title": "魁星楼（临江门）", "short": "魁星楼", "from": "魁星楼广场 · 1F", "to": "高盛创富中心 · 22F", "tagline": "平路走一条连廊，从 1 楼到 22 楼", "ruler": {"kind": "floors", "top": 22, "bottom": 1}, "steps": [{"floor": "1F", "road": "魁星楼广场", "move": "从临江门站 2 号口步行约 2 分钟到魁星楼广场（1 楼）", "say": "坐轻轨到临江门站，2 号口出来走约 2 分钟，你就站在魁星楼广场——这里是 1 楼。", "trap": "别只看脚下：你以为是平地，对面那栋楼的 22 楼和你隔着一条连廊。", "src": "https://cbg.cn/a/2025/04/05/8e0ac825be1a478ea2fb7adcaf1eadc1.html"}, {"floor": "22F", "road": "高盛创富中心", "move": "过连廊到高盛创富中心（22 楼）", "say": "从广场走过连廊，另一头的高盛创富中心就是 22 楼——在重庆，平路走两步等于上了 21 层。", "trap": "连廊两头楼层不同：广场这头 1 楼，高盛创富中心那头 22 楼，导航别按 1 楼找。", "src": "https://meetchongqing.com/guide-to-kuixinglou-chongqing/"}, {"floor": "1F", "road": "魁星楼广场", "move": "原路走连廊回广场（1 楼），步行约 2 分钟回临江门站 2 号口", "say": "想坐轻轨回去，走回广场就是 1 楼，临江门站 2 号口步行约 2 分钟。", "trap": "别在 22 楼那头找地铁口——临江门站 2 号口在广场这头。", "src": "https://cbg.cn/a/2025/04/05/8e0ac825be1a478ea2fb7adcaf1eadc1.html"}], "questions": [{"q": "拖 28 寸箱子能走吗？", "keys": ["箱子", "行李", "拉杆箱", "28寸", "拖箱"], "a": "可以这样走：临江门站 2 号口步行约 2 分钟到魁星楼广场（1 楼），再过连廊到高盛创富中心（22 楼）；拖箱子走平路和连廊，别硬抬台阶。"}, {"q": "带老人呢？", "keys": ["老人", "长辈", "爸妈", "父母", "爷爷", "奶奶", "腿脚"], "a": "带老人走核心段就好：临江门站 2 号口步行约 2 分钟到广场（1 楼），过连廊到高盛创富中心就是 22 楼；一路慢慢走，不用按楼层去爬。"}, {"q": "下雨呢？", "keys": ["下雨", "雨天", "雨伞", "雨具", "雨"], "a": "下雨就抓最短线：临江门站 2 号口出来步行约 2 分钟到广场（1 楼），走连廊到高盛创富中心（22 楼），带好雨具、少在室外绕路。"}, {"q": "赶时间呢？", "keys": ["赶时间", "来不及", "时间紧", "赶车", "快点", "很急"], "a": "赶时间只走核心：临江门站 2 号口步行约 2 分钟 → 魁星楼广场（1 楼）→ 连廊 → 高盛创富中心（22 楼），拍完原路回广场，别在周边绕。"}], "sources": ["https://cbg.cn/a/2025/04/05/8e0ac825be1a478ea2fb7adcaf1eadc1.html", "https://meetchongqing.com/guide-to-kuixinglou-chongqing/"]}, {"route_id": "R3", "title": "李子坝 · 轻轨穿楼", "short": "李子坝", "from": "马路层观景台 · 1F", "to": "19 层居民楼 · 6–8F", "tagline": "轻轨从 19 层居民楼的 6–8 楼穿过去", "ruler": {"kind": "floors", "top": 19, "bottom": 1}, "steps": [{"floor": "1F", "road": "李子坝观景台（马路层）", "move": "先到马路层的观景台", "say": "先站在马路层的观景台，抬头等“轻轨从楼里开出来”的名场面。", "trap": "观景台在马路层，不在居民楼里；别跟着人流往小区里走。", "src": "https://chinafortravelers.com/guides/liziba-monorail-station/"}, {"floor": "6F–8F", "road": "19 层居民楼 6–8 楼", "move": "看列车穿过 19 层居民楼的 6–8 楼", "say": "轻轨不是从地下钻出来，是从 19 层居民楼的 6–8 楼穿过去。", "trap": "别低头找轨道：列车在 6–8 楼的高度，镜头要往上抬。", "src": "https://wayschina.com/en/articles/chongqing-complete-guide"}, {"floor": "1F", "road": "李子坝站（马路层）", "move": "出站下楼、不用刷票，到马路层", "say": "想近看就出站下楼——按公开攻略，出站下楼不用再刷票，直接到马路层。", "trap": "别在站厅里转圈找观景台：下到马路层才是。", "src": "https://chinafortravelers.com/guides/liziba-monorail-station/"}], "questions": [{"q": "拖 28 寸箱子能走吗？", "keys": ["箱子", "行李", "拉杆箱", "28寸", "拖箱"], "a": "观景台在马路层，出站下楼就到；拖 28 寸箱子注意楼梯和人流，先到马路层观景台，等列车穿过 19 层居民楼的 6–8 楼。"}, {"q": "带老人呢？", "keys": ["老人", "长辈", "爸妈", "父母", "爷爷", "奶奶", "腿脚"], "a": "带老人就在马路层观景台看，不用进居民楼：列车穿过 19 层居民楼的 6–8 楼，站在观景台抬头看就行。"}, {"q": "下雨呢？", "keys": ["下雨", "雨天", "雨伞", "雨具", "雨"], "a": "下雨先去马路层观景台（出站下楼、不用刷票），看完就走；雨大时别在路边久留，带好雨具、注意台阶。"}, {"q": "赶时间呢？", "keys": ["赶时间", "来不及", "时间紧", "赶车", "快点", "很急"], "a": "赶时间记住两点：观景台在马路层，出站下楼、不用刷票；列车穿过居民楼的 6–8 楼，拍完就走。"}], "sources": ["https://chinafortravelers.com/guides/liziba-monorail-station/", "https://wayschina.com/en/articles/chongqing-complete-guide"]}, {"route_id": "R4", "title": "两路口 → 菜园坝 · 皇冠大扶梯", "short": "皇冠大扶梯", "from": "两路口 · 上端", "to": "菜园坝 · 下端", "tagline": "112 米长、提升 52.7 米的扶梯", "ruler": {"kind": "stops", "stops": ["两路口（上端）", "提升 52.7 米", "菜园坝（下端）"], "step_stops": [0, 1, 2]}, "steps": [{"floor": "两路口（上端）", "road": "两路口", "move": "从两路口进入皇冠大扶梯，往菜园坝方向", "say": "从两路口这头坐上皇冠大扶梯，一路往菜园坝下。", "trap": "先看准方向：这是一条连接两路口和菜园坝的扶梯，别坐反。", "src": "https://china.com.cn/2026-02/11/content_118329036.shtml"}, {"floor": "提升 52.7 米", "road": "扶梯中段", "move": "全长 112 米，倾斜 30 度，提升高度 52.7 米", "say": "你脚下这段扶梯全长 112 米、倾斜 30 度，把你往下送 52.7 米。", "trap": "倾斜 30 度、单程约 2 分 30 秒：站稳扶好，别为了拍照松开扶手。", "src": "https://china.com.cn/2026-02/11/content_118329036.shtml"}, {"floor": "菜园坝（下端）", "road": "菜园坝", "move": "到达菜园坝（下端）", "say": "约 2 分 30 秒后到菜园坝，从两路口到菜园坝，你下降了 52.7 米。", "trap": "别把“坐扶梯”当电梯：这是要站上去的扶梯，带大件行李先收好。", "src": "https://epaper.cqdsrb.com.cn/"}], "questions": [{"q": "拖 28 寸箱子能走吗？", "keys": ["箱子", "行李", "拉杆箱", "28寸", "拖箱"], "a": "皇冠大扶梯全长 112 米、倾斜 30 度，拖 28 寸箱子上去要站稳扶好；单程约 2 分 30 秒，别在扶梯上松手拍照。"}, {"q": "带老人呢？", "keys": ["老人", "长辈", "爸妈", "父母", "爷爷", "奶奶", "腿脚"], "a": "带老人可以坐：单程约 2 分 30 秒、倾斜 30 度，提升高度 52.7 米；上下扶梯扶稳，慢一点没关系。"}, {"q": "下雨呢？", "keys": ["下雨", "雨天", "雨伞", "雨具", "雨"], "a": "下雨带好伞、扶稳扶手：皇冠大扶梯单程约 2 分 30 秒，从两路口到菜园坝提升 52.7 米；台阶湿滑时慢走，以现场标识为准。"}, {"q": "赶时间呢？", "keys": ["赶时间", "来不及", "时间紧", "赶车", "快点", "很急"], "a": "赶时间就直接坐：两路口进、菜园坝出，单程约 2 分 30 秒，提升高度 52.7 米；先看清方向，别坐反。"}], "sources": ["https://china.com.cn/2026-02/11/content_118329036.shtml", "https://epaper.cqdsrb.com.cn/"]}, {"route_id": "R5", "title": "十八梯（较场口 → 厚慈街）", "short": "十八梯", "from": "较场口 · 上半城", "to": "厚慈街 · 下半城", "tagline": "方向对了往下走，反过来全程爬坡", "ruler": {"kind": "stops", "stops": ["较场口（上半城）", "上半城 → 下半城", "厚慈街（下半城）"], "step_stops": [0, 1, 2]}, "steps": [{"floor": "上半城", "road": "较场口", "move": "从较场口（上半城）进十八梯", "say": "逛十八梯，先认方向：从较场口这一头（上半城）进去。", "trap": "别从厚慈街那头进——反过来走就是全程爬坡。", "src": "https://anjiatravel.com/how-to-get-around-chongqing"}, {"floor": "上半城 → 下半城", "road": "十八梯", "move": "顺着十八梯从上半城往下半城走", "say": "沿着十八梯往下走，从上半城一路走到下半城。", "trap": "方向对了是往下，反向就是全程爬坡；带箱子、带老人先想清楚。", "src": "https://anjiatravel.com/how-to-get-around-chongqing"}, {"floor": "下半城", "road": "厚慈街", "move": "从厚慈街（下半城）出", "say": "走到厚慈街出口，就是下半城——全程下坡完成。", "trap": "想省力就按“较场口进、厚慈街出”走，反过来全程爬坡。", "src": "https://anjiatravel.com/how-to-get-around-chongqing"}], "questions": [{"q": "拖 28 寸箱子能走吗？", "keys": ["箱子", "行李", "拉杆箱", "28寸", "拖箱"], "a": "拖 28 寸箱子不建议走全程：方向对了是从较场口（上半城）进、厚慈街（下半城）出；反过来全程爬坡，箱子多就换平路交通。"}, {"q": "带老人呢？", "keys": ["老人", "长辈", "爸妈", "父母", "爷爷", "奶奶", "腿脚"], "a": "带老人按较场口（上半城）进 → 厚慈街（下半城）出的方向走；反过来全程爬坡，尽量别选，途中多休息。"}, {"q": "下雨呢？", "keys": ["下雨", "雨天", "雨伞", "雨具", "雨"], "a": "下雨路面湿滑：从较场口（上半城）进、厚慈街（下半城）出，慢慢往下走；雨大就改天，安全第一。"}, {"q": "赶时间呢？", "keys": ["赶时间", "来不及", "时间紧", "赶车", "快点", "很急"], "a": "赶时间可以只走精华段：较场口（上半城）进，感受从上半城到下半城的落差；要走到厚慈街出口就多留点时间，别卡点赶车。"}], "sources": ["https://anjiatravel.com/how-to-get-around-chongqing"]}], "challenge": [{"id": "q1", "q": "从解放碑走到洪崖洞，最先到几楼？", "options": ["1 楼", "6 楼", "11 楼", "22 楼"], "answer": "11 楼", "explain": "从解放碑走到洪崖洞，最先到的是沧白路 11 楼入口，平路进景区。", "src": "https://chinafortravelers.com/guides/hongyadong-night-view/"}, {"id": "q2", "q": "魁星楼广场对面高盛创富中心是几楼？", "options": ["1 楼", "11 楼", "22 楼", "30 楼"], "answer": "22 楼", "explain": "魁星楼广场是 1 楼，过连廊到对面的高盛创富中心就是 22 楼。", "src": "https://meetchongqing.com/guide-to-kuixinglou-chongqing/"}, {"id": "q3", "q": "李子坝轻轨穿过居民楼哪几层？", "options": ["1–3 楼", "6–8 楼", "11–13 楼", "15–17 楼"], "answer": "6–8 楼", "explain": "李子坝的列车穿过 19 层居民楼的 6–8 楼，观景台在马路层。", "src": "https://chinafortravelers.com/guides/liziba-monorail-station/"}], "static_build_time": "2026-12-30 00:38", "static_commit": "f980a9b"};</script>
+<script>
+/* 你在几楼 · 重庆折叠带路卡 — 前端（无框架、无外部依赖、不写浏览器存储） */
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var MAX_QUESTION = 120;
+  var PRESET_LABEL = '预置回答（非 AI 生成）';
+  var PRESET_MISS = '这个问题不在预置问答里（预置只覆盖：拖 28 寸箱子、带老人、下雨、赶时间）。可以换个问法，或直接看上方路线卡；出行以现场标识与官方交通信息为准。';
+
+  var state = {
+    bundle: null,
+    health: null,
+    routeId: null,
+    step: 0,
+    busy: false,
+    staticMode: false
+  };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function showErr(id, msg) {
+    var el = $(id);
+    el.textContent = msg;
+    el.hidden = false;
+  }
+  function hideErr(id) { $(id).hidden = true; }
+
+  function findRoute(rid) {
+    var routes = (state.bundle && state.bundle.routes) || [];
+    for (var i = 0; i < routes.length; i++) {
+      if (routes[i].route_id === rid) return routes[i];
+    }
+    return null;
+  }
+
+  // ---------- 启动 ----------
+  function init() {
+    bindEvents();
+    if (window.__NIJILOU_STATIC__) {
+      state.staticMode = true;
+      state.bundle = window.__NIJILOU_STATIC__;
+      state.health = {
+        version: state.bundle.version || '0.2.0',
+        build_time: state.bundle.static_build_time || '',
+        commit: 'static',
+        ai_configured: false,
+        ai_model: null,
+        quota: { used: 0, limit: 200 }
+      };
+      $('privacyPill').textContent = '离线单页 · 不联网';
+      $('aiPill').textContent = '离线单页：仅预置回答（非 AI 生成）';
+      $('aiPill').className = 'pill pill-warn';
+      applyBundle(state.bundle);
+      return;
+    }
+    initHealth();
+    loadRoutes();
+  }
+
+  function initHealth() {
+    fetch('/api/health').then(function (r) { return r.json(); }).then(function (h) {
+      state.health = h;
+      var pill = $('aiPill');
+      if (h.ai_configured) {
+        var q = h.quota || { used: 0, limit: 200 };
+        pill.textContent = '大模型：已配置（' + (h.ai_model || '默认模型') + '）· 今日 ' + q.used + '/' + q.limit;
+        pill.className = 'pill pill-ok';
+      } else {
+        pill.textContent = '大模型：未配置（用预置回答）';
+        pill.className = 'pill pill-warn';
+      }
+      renderFooter();
+      updateAskHint();
+    }).catch(function () {
+      $('aiPill').textContent = '服务未连接';
+      $('aiPill').className = 'pill pill-warn';
+    });
+  }
+
+  function loadRoutes() {
+    fetch('/api/routes').then(function (r) { return r.json(); }).then(function (b) {
+      if (!b || !b.routes) throw new Error('路线数据为空');
+      applyBundle(b);
+    }).catch(function (err) {
+      showErr('routeError', '路线数据加载失败：' + err.message + '。请确认本地服务仍在运行（python app.py）。');
+    });
+  }
+
+  function applyBundle(bundle) {
+    state.bundle = bundle;
+    if (bundle.disclaimer) $('disclaimerText').textContent = bundle.disclaimer;
+    renderFooter();
+    renderRoutes();
+    renderChallenge();
+    var first = (bundle.order && bundle.order[0]) || (bundle.routes[0] && bundle.routes[0].route_id);
+    if (first) selectRoute(first, false);
+  }
+
+  function renderFooter() {
+    var h = state.health || {};
+    var v = 'v' + (h.version || (state.bundle && state.bundle.version) || '0.2.0');
+    if (state.staticMode) {
+      $('footerBuild').textContent = '版本 ' + v + ' · 离线单页（仅预置回答，非 AI 生成）· build ' + (state.bundle.static_build_time || '—');
+    } else {
+      $('footerBuild').textContent = '版本 ' + v + ' · build ' + (h.build_time || '—') + ' · commit ' + (h.commit || 'dev');
+    }
+  }
+
+  // ---------- 路线列表 ----------
+  function renderRoutes() {
+    var list = $('routeList');
+    list.innerHTML = '';
+    (state.bundle.routes || []).forEach(function (r) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'route-card';
+      btn.setAttribute('data-rid', r.route_id);
+      btn.setAttribute('aria-pressed', r.route_id === state.routeId ? 'true' : 'false');
+      btn.innerHTML =
+        '<span class="route-id">' + esc(r.route_id) + '</span>' +
+        '<span class="route-title">' + esc(r.title) + '</span>' +
+        '<span class="route-fromto">' + esc(r.from) + ' → ' + esc(r.to) + '</span>' +
+        '<span class="route-tag">' + esc(r.tagline) + '</span>';
+      list.appendChild(btn);
+    });
+  }
+
+  function updateRouteCards() {
+    var cards = $('routeList').querySelectorAll('.route-card');
+    Array.prototype.forEach.call(cards, function (c) {
+      c.setAttribute('aria-pressed', c.getAttribute('data-rid') === state.routeId ? 'true' : 'false');
+    });
+  }
+
+  function selectRoute(rid, scroll) {
+    if (!findRoute(rid)) return;
+    state.routeId = rid;
+    state.step = 0;
+    hideErr('askError');
+    hideErr('routeError');
+    resetAsk();
+    renderRoute();
+    updateRouteCards();
+    if (scroll !== false) $('routeSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderRoute() {
+    var r = findRoute(state.routeId);
+    if (!r) return;
+    $('routeSection').hidden = false;
+    $('routeKicker').textContent = '路线 ' + r.route_id;
+    $('routeName').textContent = r.title;
+    $('routeTagline').textContent = r.tagline;
+    $('routeFrom').textContent = r.from;
+    $('routeTo').textContent = r.to;
+    renderAskChips(r);
+    renderProfile(r);
+    renderSources(r);
+    renderStep(r);
+  }
+
+  // ---------- 步卡与高度尺 ----------
+  function parseFloors(txt) {
+    var nums = (String(txt || '').match(/\d+/g) || []).map(Number);
+    if (nums.length >= 2 && /[–\-~至]/.test(txt)) {
+      var a = Math.min(nums[0], nums[1]), b = Math.max(nums[0], nums[1]), out = [];
+      for (var x = a; x <= b; x++) out.push(x);
+      return out;
+    }
+    return nums;
+  }
+
+  function renderStep(r) {
+    var steps = r.steps || [];
+    var i = state.step;
+    var s = steps[i] || {};
+    $('stepIndex').textContent = '第 ' + (i + 1) + ' / ' + steps.length + ' 步';
+    $('stepFloorBadge').textContent = '楼层步卡 · ' + r.route_id;
+    $('stepFloor').textContent = s.floor || '';
+    $('stepRoad').textContent = s.road || '';
+    $('stepMove').textContent = s.move || '';
+    $('stepSay').textContent = '「' + (s.say || '') + '」';
+    $('stepTrap').textContent = s.trap || '';
+    var a = $('stepSrc');
+    a.href = s.src || '#';
+    a.textContent = String(s.src || '').replace(/^https?:\/\//, '');
+    $('btnPrev').disabled = (i === 0);
+    $('btnNext').textContent = i < steps.length - 1 ? '下一步' : '回到第一步';
+
+    var dots = $('stepDots');
+    dots.innerHTML = '';
+    for (var k = 0; k < steps.length; k++) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'step-dot' + (k === i ? ' is-current' : (k < i ? ' is-visited' : ''));
+      b.setAttribute('data-step', String(k));
+      b.setAttribute('aria-label', '第 ' + (k + 1) + ' 步');
+      dots.appendChild(b);
+    }
+    renderRuler(r, i);
+  }
+
+  function renderRuler(r, stepIdx) {
+    var ruler = r.ruler || {};
+    var el = $('ruler');
+    el.innerHTML = '';
+    if (ruler.kind === 'floors') {
+      $('rulerSub').textContent = ruler.top + 'F → ' + ruler.bottom + 'F';
+      var visited = {}, current = {};
+      for (var si = 0; si <= stepIdx && si < r.steps.length; si++) {
+        parseFloors(r.steps[si].floor).forEach(function (n) {
+          visited[n] = true;
+          if (si === stepIdx) current[n] = true;
+        });
+      }
+      for (var n = ruler.top; n >= ruler.bottom; n--) {
+        var d = document.createElement('div');
+        d.className = 'ruler-cell' + (current[n] ? ' is-current' : '') + (visited[n] ? ' is-visited' : '');
+        d.textContent = n + 'F';
+        el.appendChild(d);
+      }
+      $('rulerNow').textContent = '当前 ' + r.steps[stepIdx].floor + ' · ' + r.steps[stepIdx].road;
+    } else {
+      var stops = ruler.stops || [];
+      var cur = (ruler.step_stops && ruler.step_stops[stepIdx] != null) ? ruler.step_stops[stepIdx] : stepIdx;
+      $('rulerSub').textContent = stops.length + ' 站';
+      stops.forEach(function (label, idx) {
+        var d = document.createElement('div');
+        d.className = 'ruler-stop' + (idx === cur ? ' is-current' : '') + (idx <= cur ? ' is-visited' : '');
+        d.textContent = label;
+        el.appendChild(d);
+      });
+      $('rulerNow').textContent = '当前：' + (r.steps[stepIdx].floor || stops[cur] || '');
+    }
+  }
+
+  // ---------- 折叠剖面图与来源 ----------
+  function renderProfile(r) {
+    var p1 = $('profileR1'), p2 = $('profileR2'), pe = $('profileEmpty'), note = $('profileNote'), badge = $('profileBadge');
+    p1.hidden = r.route_id !== 'R1';
+    p2.hidden = r.route_id !== 'R2';
+    if (r.route_id === 'R1') {
+      pe.hidden = true;
+      badge.hidden = false;
+      note.textContent = '手绘风示意，非按比例；数字与说法来自公开资料（见下方来源）。';
+    } else if (r.route_id === 'R2') {
+      pe.hidden = true;
+      badge.hidden = false;
+      note.textContent = '手绘风示意，非按比例；重点看：同一高度，广场这头是 1 楼、高盛创富中心那头是 22 楼。';
+    } else {
+      pe.hidden = false;
+      badge.hidden = true;
+      note.textContent = '';
+    }
+  }
+
+  function renderSources(r) {
+    var ul = $('routeSources');
+    ul.innerHTML = '';
+    (r.sources || []).forEach(function (u) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = u;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = String(u).replace(/^https?:\/\//, '');
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+  }
+
+  // ---------- 追问 ----------
+  function renderAskChips(r) {
+    var box = $('askChips');
+    box.innerHTML = '';
+    (r.questions || []).forEach(function (qa, idx) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip-btn';
+      b.setAttribute('data-qidx', String(idx));
+      b.textContent = qa.q;
+      box.appendChild(b);
+    });
+  }
+
+  function resetAsk() {
+    $('askAnswer').hidden = true;
+    $('askInput').value = '';
+    $('answerLabel').textContent = '';
+    $('answerText').textContent = '';
+    $('answerMeta').textContent = '';
+  }
+
+  function updateAskHint() {
+    var box = $('askAI');
+    var h = state.health || {};
+    var hint = $('askHint');
+    if (state.staticMode) {
+      hint.textContent = '离线单页不连接大模型，全部为预置回答';
+    } else if (box.checked) {
+      hint.textContent = h.ai_configured
+        ? '将尝试调用服务端已配置的大模型；超时 15 秒或校验失败自动回退预置'
+        : '服务端未配置大模型，仍返回预置回答并明示非 AI 生成';
+    } else {
+      hint.textContent = '预置回答来自路线包，不联网';
+    }
+  }
+
+  function norm(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
+
+  function localFollowup(route, question) {
+    var qn = norm(question);
+    var best = null, bestScore = 0;
+    (route.questions || []).forEach(function (qa) {
+      var score = 0;
+      var qt = norm(qa.q);
+      if (qt && (qn.indexOf(qt) >= 0 || qt.indexOf(qn) >= 0)) score += 10;
+      (qa.keys || []).forEach(function (k) {
+        var kn = norm(k);
+        if (kn && qn.indexOf(kn) >= 0) score += Math.max(2, kn.length);
+      });
+      if (score > bestScore) { best = qa; bestScore = score; }
+    });
+    return {
+      ok: true,
+      route_id: route.route_id,
+      redacted_question: question,
+      redactions: [],
+      preset_matched: !!best,
+      preset_q: best ? best.q : '',
+      ai_requested: false,
+      ai: null,
+      ai_fallback_reason: null,
+      label: PRESET_LABEL,
+      answer_source: 'preset',
+      answer: best ? best.a : PRESET_MISS,
+      disclaimer: (state.bundle && state.bundle.disclaimer) || ''
+    };
+  }
+
+  function ask(q) {
+    if (state.busy || !state.routeId) return;
+    q = String(q || '').trim();
+    if (!q) { showErr('askError', '先输入你的处境，或点上面的预置问题。'); return; }
+    if (q.length > MAX_QUESTION) { showErr('askError', '问题过长：最多 ' + MAX_QUESTION + ' 字，当前 ' + q.length + ' 字。'); return; }
+    hideErr('askError');
+    var mode = $('askAI').checked ? 'ai' : 'local';
+    state.busy = true;
+    $('btnAsk').disabled = true;
+    $('btnAsk').textContent = '想一想…';
+    function done(data) {
+      state.busy = false;
+      $('btnAsk').disabled = false;
+      $('btnAsk').textContent = '问一句';
+      renderAnswer(data);
+    }
+    function fail(msg) {
+      state.busy = false;
+      $('btnAsk').disabled = false;
+      $('btnAsk').textContent = '问一句';
+      showErr('askError', msg);
+    }
+    if (state.staticMode) {
+      var local = localFollowup(findRoute(state.routeId), q);
+      local.ai_requested = (mode === 'ai');
+      if (mode === 'ai') local.ai_fallback_reason = '离线单页不连接大模型，已使用预置回答（非 AI 生成）';
+      setTimeout(function () { done(local); }, 100);
+      return;
+    }
+    fetch('/api/followup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ route_id: state.routeId, question: q, mode: mode })
+    }).then(function (res) {
+      return res.json().then(function (d) {
+        if (!res.ok) throw new Error((d && d.error) || ('请求失败（HTTP ' + res.status + '）'));
+        return d;
+      });
+    }).then(done).catch(function (err) {
+      fail('追问失败：' + err.message + '。请确认本地服务仍在运行（python app.py）。');
+    });
+  }
+
+  function renderAnswer(data) {
+    $('askAnswer').hidden = false;
+    var lab = $('answerLabel');
+    lab.textContent = data.label || PRESET_LABEL;
+    lab.className = 'answer-label ' + (data.answer_source === 'ai' ? 'is-ai' : 'is-preset');
+    var sub = '';
+    if (data.answer_source === 'ai') {
+      sub = '基于脱敏后的问题与公开路线资料生成，仅供参考';
+    } else if (data.ai_requested && data.ai_fallback_reason) {
+      sub = 'AI 未生效，已回退预置：' + data.ai_fallback_reason;
+    } else {
+      sub = '预置问答 · 未调用大模型';
+    }
+    $('answerSub').textContent = sub;
+    $('answerText').textContent = data.answer || '';
+    var meta = [];
+    if (data.answer_source !== 'ai' && data.preset_matched && data.preset_q) {
+      meta.push('匹配预置问题：' + data.preset_q);
+    }
+    if (state.staticMode) {
+      meta.push('离线单页：问题不离开本机，不调用大模型');
+    } else if (data.redactions && data.redactions.length) {
+      meta.push('已本地脱敏：' + data.redactions.map(function (r) { return r.type + ' ×' + r.count; }).join('、') + '（使用 AI 时只发脱敏后文本）');
+    } else {
+      meta.push('本地脱敏：未发现手机号/证件号等常见敏感信息');
+    }
+    $('answerMeta').textContent = meta.join(' ｜ ');
+  }
+
+  // ---------- 挑战卡 ----------
+  function renderChallenge() {
+    var list = $('challengeList');
+    list.innerHTML = '';
+    (state.bundle.challenge || []).forEach(function (item, idx) {
+      var fs = document.createElement('fieldset');
+      fs.className = 'chq';
+      fs.setAttribute('data-qid', item.id);
+      var lg = document.createElement('legend');
+      lg.innerHTML = '<span class="chq-num">0' + (idx + 1) + '</span>' + esc(item.q);
+      fs.appendChild(lg);
+      var opts = document.createElement('div');
+      opts.className = 'chq-opts';
+      (item.options || []).forEach(function (opt, oi) {
+        var label = document.createElement('label');
+        label.className = 'opt';
+        var inp = document.createElement('input');
+        inp.type = 'radio';
+        inp.name = 'chq-' + item.id;
+        inp.value = opt;
+        inp.id = 'chq-' + item.id + '-' + oi;
+        var sp = document.createElement('span');
+        sp.textContent = opt;
+        label.appendChild(inp);
+        label.appendChild(sp);
+        opts.appendChild(label);
+      });
+      fs.appendChild(opts);
+      list.appendChild(fs);
+    });
+  }
+
+  function collectAnswers() {
+    var out = [], missing = 0;
+    (state.bundle.challenge || []).forEach(function (item) {
+      var sel = document.querySelector('input[name="chq-' + item.id + '"]:checked');
+      if (sel) out.push(sel.value); else { out.push(''); missing++; }
+    });
+    return { answers: out, missing: missing };
+  }
+
+  function localGrade(answers) {
+    var items = state.bundle.challenge || [];
+    var details = [], score = 0;
+    items.forEach(function (it, i) {
+      var chosen = answers[i] || '';
+      var ok = chosen === it.answer;
+      if (ok) score++;
+      details.push({ id: it.id, q: it.q, chosen: chosen, answer: it.answer, correct: ok, explain: it.explain, src: it.src });
+    });
+    var total = items.length;
+    var levels = {};
+    levels[total] = ['满分通关', '3 题全中，楼层坐标拿捏了。'];
+    levels[2] = ['过关', '错 1 题，再去路线卡里看一眼就稳了。'];
+    levels[1] = ['差一点', '只对 1 题，建议回上面把三条路线走一遍。'];
+    levels[0] = ['还得多爬几层楼', '先别急着认证，把三条路线卡看完再来。'];
+    var lv = levels[score] || ['继续加油', '看看路线卡再来。'];
+    return {
+      ok: true, badge: '重庆人认证', level: lv[0], message: lv[1],
+      score: score, total: total, passed: score >= 2, details: details,
+      disclaimer: (state.bundle && state.bundle.disclaimer) || ''
+    };
+  }
+
+  function submitChallenge() {
+    var c = collectAnswers();
+    if (c.missing > 0) { showErr('challengeError', '还有 ' + c.missing + ' 题没选，答完 3 题再交卷。'); return; }
+    hideErr('challengeError');
+    if (state.staticMode) {
+      renderCert(localGrade(c.answers));
+      return;
+    }
+    fetch('/api/challenge', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ answers: c.answers })
+    }).then(function (res) {
+      return res.json().then(function (d) {
+        if (!res.ok) throw new Error((d && d.error) || ('请求失败（HTTP ' + res.status + '）'));
+        return d;
+      });
+    }).then(renderCert).catch(function (err) {
+      showErr('challengeError', '判分失败：' + err.message + '。请确认本地服务仍在运行（python app.py）。');
+    });
+  }
+
+  function renderCert(data) {
+    $('certCard').hidden = false;
+    $('certBadge').textContent = data.badge || '重庆人认证';
+    $('certTitle').textContent = (data.badge || '重庆人认证') + ' · ' + (data.level || '');
+    $('certScore').textContent = '答对 ' + data.score + ' / ' + data.total + ' 题';
+    $('certMsg').textContent = data.message || '';
+    $('certList').innerHTML = (data.details || []).map(function (d) {
+      return '<li><span class="' + (d.correct ? 'cert-ok' : 'cert-bad') + '">' + (d.correct ? '✓ 答对' : '✗ 答错') + '</span> ' +
+        esc(d.q) +
+        '<span class="cert-explain">你的答案：' + esc(d.chosen || '未选') + ' ｜ 正确答案：' + esc(d.answer) + '。' + esc(d.explain) + '</span>' +
+        '<span class="cert-explain">来源：' + esc(String(d.src || '').replace(/^https?:\/\//, '')) + '</span></li>';
+    }).join('');
+    $('certFoot').textContent = (data.disclaimer || '') + ' ｜ 「你在几楼」· 重庆折叠带路卡 · 待到秋来九月八';
+    $('certCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function resetChallenge() {
+    $('challengeForm').reset();
+    $('certCard').hidden = true;
+    hideErr('challengeError');
+  }
+
+  // ---------- 事件绑定 ----------
+  function bindEvents() {
+    $('routeList').addEventListener('click', function (e) {
+      var card = e.target.closest('[data-rid]');
+      if (card) selectRoute(card.getAttribute('data-rid'), true);
+    });
+    $('btnPrev').addEventListener('click', function () {
+      if (state.step > 0) { state.step--; renderStep(findRoute(state.routeId)); }
+    });
+    $('btnNext').addEventListener('click', function () {
+      var r = findRoute(state.routeId);
+      if (!r) return;
+      state.step = (state.step < r.steps.length - 1) ? state.step + 1 : 0;
+      renderStep(r);
+    });
+    $('stepDots').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-step]');
+      if (!btn) return;
+      var r = findRoute(state.routeId);
+      if (!r) return;
+      var idx = Number(btn.getAttribute('data-step'));
+      if (idx >= 0 && idx < r.steps.length) { state.step = idx; renderStep(r); }
+    });
+    $('askChips').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-qidx]');
+      if (!btn) return;
+      var r = findRoute(state.routeId);
+      if (!r) return;
+      var qa = r.questions[Number(btn.getAttribute('data-qidx'))];
+      if (!qa) return;
+      $('askInput').value = qa.q;
+      ask(qa.q);
+    });
+    $('btnAsk').addEventListener('click', function () { ask($('askInput').value); });
+    $('askInput').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); ask($('askInput').value); }
+    });
+    $('askAI').addEventListener('change', updateAskHint);
+    $('challengeForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      submitChallenge();
+    });
+    $('btnChallengeReset').addEventListener('click', resetChallenge);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>

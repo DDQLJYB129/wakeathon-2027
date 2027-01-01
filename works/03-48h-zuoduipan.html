@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>48小时 · 雾客松组队盘 · 雾客松 2027 开放创新赛道作品</title>
+<style>
+  :root{ --bg:#07101f; --card:#10233a; --line:#27496b; --neon:#57e6ff; --gold:#ffcf5c; --green:#4ade80; --pink:#ff8fb1; --text:#e8f3ff; --dim:#94b6d6; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; background:radial-gradient(1100px 600px at 20% -10%, #173b63 0%, #07101f 55%, #04080f 100%); color:var(--text); font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif; }
+  .wrap{ max-width:1180px; margin:0 auto; padding:18px 14px 40px; }
+  header{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  h1{ font-size:22px; margin:0; letter-spacing:1px; }
+  h1 span{ color:var(--gold); }
+  .tag{ font-size:12px; color:#9fc4e8; border:1px solid #2b4a6e; border-radius:999px; padding:2px 10px; }
+  .sub{ color:var(--dim); font-size:13px; margin:8px 0 14px; line-height:1.7; }
+  .grid{ display:grid; grid-template-columns: 380px 1fr; gap:16px; align-items:start; }
+  @media (max-width: 860px){ .grid{ grid-template-columns: 1fr; } }
+  .card{ background:linear-gradient(180deg, rgba(18,42,68,.92), rgba(9,23,40,.92)); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  h2{ font-size:15px; margin:4px 0 10px; color:#cfe6ff; }
+  h3{ font-size:13px; margin:16px 0 6px; color:var(--gold); letter-spacing:.5px; }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{ border:1px solid #2f5c84; color:#cfe6ff; border-radius:999px; padding:6px 12px; font-size:13px; cursor:pointer; user-select:none; background:#0d2942; }
+  .chip.on{ background:linear-gradient(135deg,#2ec5ff,#2a7fff); color:#03101f; border-color:#7fe0ff; font-weight:700; }
+  .opts{ display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
+  .opt{ border:1px solid #2f5c84; border-radius:10px; padding:6px 10px; font-size:13px; cursor:pointer; background:#0d2942; }
+  .opt.on{ border-color:#ffcf5c; background:#2b2a17; color:#ffe8a7; }
+  .btn{ margin-top:14px; width:100%; font:inherit; font-weight:800; font-size:15px; border-radius:12px; border:1px solid #7fe0ff; background:linear-gradient(135deg,#2ec5ff,#2a7fff); color:#03101f; padding:12px 14px; cursor:pointer; }
+  .btn.ghost{ background:#102a44; color:#cfe6ff; border-color:#2f5c84; font-weight:600; font-size:13px; padding:8px 10px; width:auto; }
+  .role{ display:flex; gap:10px; align-items:flex-start; border:1px solid #24466a; border-radius:12px; padding:10px 12px; margin-bottom:8px; background:rgba(8,20,36,.6); }
+  .role .dot{ flex:0 0 auto; width:34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; }
+  .role.ok .dot{ background:#12402c; color:#86efac; border:1px solid #2f7d55; }
+  .role.gap .dot{ background:#3a2a12; color:#ffd68a; border:1px solid #7a5a22; }
+  .role b{ font-size:14px; }
+  .role small{ display:block; color:var(--dim); font-size:12px; line-height:1.6; margin-top:2px; }
+  .badge{ margin-left:auto; font-size:11px; padding:2px 8px; border-radius:999px; white-space:nowrap; }
+  .badge.ok{ background:#12402c; color:#86efac; }
+  .badge.gap{ background:#3a2a12; color:#ffd68a; }
+  textarea{ width:100%; background:#081a2c; color:#d7ecff; border:1px solid #27496b; border-radius:10px; padding:10px; font:inherit; font-size:13px; line-height:1.7; resize:vertical; }
+  ol,ul{ margin:6px 0 0 18px; padding:0; }
+  li{ margin:4px 0; line-height:1.7; font-size:13px; color:#d7ecff; }
+  .muted{ color:var(--dim); font-size:12px; line-height:1.7; }
+  .foot{ margin-top:16px; color:#7ea3c4; font-size:12px; line-height:1.8; }
+  .copyrow{ display:flex; gap:8px; align-items:center; margin-top:6px; }
+  .okline{ color:#86efac; font-size:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>48 小时 · 雾客松组队盘 <span>· 一个人也能组出队伍</span></h1>
+    <div><span class="tag">雾客松 2027 · 第三志愿：开放创新</span> <span class="tag">团队：待到秋来九月八</span></div>
+  </header>
+  <div class="sub">参加黑客松，最怕 48 小时里「一个人干所有活」。选一选你会什么、想去哪个赛道，这页会给你配出 4 人理想小队：谁已经有了、还缺谁、缺口怎么一句话招到，以及 48 小时怎么排、路演 30 秒怎么说。<br><b>定位：</b>开放创新 · 面向「雾客松 / 黑客松参赛者」的组队与节奏小工具（纯前端单页、离线可用）。</div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>① 你会什么（可多选）</h2>
+      <div class="chips" id="skillChips"></div>
+      <h2 style="margin-top:16px">② 想去的赛道</h2>
+      <div class="opts" id="trackOpts"></div>
+      <h2 style="margin-top:16px">③ 队里现在有几个人</h2>
+      <div class="opts" id="sizeOpts"></div>
+      <button class="btn" id="btnGen">生成我的 4 人小队方案</button>
+      <div class="muted" style="margin-top:8px">不选技能也行——直接点，看看这个赛道默认缺什么人。</div>
+    </div>
+
+    <div class="card" id="result">
+      <div class="muted">左边选好后点「生成我的 4 人小队方案」，这里会出现：<b>推荐小队 / 招募文案 / 48 小时排期 / 30 秒路演三句话</b>。</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <b>为什么是开放创新：</b>黑客松不只比谁代码写得多，也比谁能在 48 小时里把对的人凑到一起、把节奏排明白。组队盘把「组队这件事」本身做成了一个点开就能用的小工具。<br>
+    <b>AI 使用披露：</b>本页的岗位匹配、缺口判断、路演句式，全部由本地规则算法 + 预置文本生成，不联网、不调用任何大模型，也不伪造 AI 输出。AI 只参与前期创意、文案与代码的打磨。
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var SKILLS = [
+    { key:'AI应用', duty:'把大模型的活干出来：提示词、工作流、评测与兜底' },
+    { key:'前端',   duty:'把东西做得能点能看：页面、动效、可演示界面' },
+    { key:'后端',   duty:'接口、数据、部署，让 Demo 现场不掉线' },
+    { key:'硬件',   duty:'传感器、开发板、现场设备联调' },
+    { key:'设计',   duty:'视觉与信息层级，把「能看懂」做出来' },
+    { key:'产品',   duty:'定范围、砍需求、控时间、写路演' },
+    { key:'运营',   duty:'对外传播、问卷、社群、现场引流' },
+    { key:'内容',   duty:'选题、文案、讲解词、路演金句' },
+    { key:'商业',   duty:'把价值讲清：用户是谁、成本多少、怎么续命' }
+  ];
+  var TRACKS = {
+    '物理世界': { pick:['硬件','后端','设计','AI应用'], extra:'先把「实物能不能稳」当成第一风险，准备一条 10 秒实物视频当兜底。', three:['我们看到的现场问题是：___，现在还在靠人硬扛或靠猜。','AI 在这里能做的是：___（识别 / 判断 / 控制），把这一步从几分钟压到几秒。','现场你能试的是：___，点一下或放一样东西，它就会动给我们看。'], name:'插头派 · 现场不慌' },
+    '游戏':     { pick:['前端','设计','AI应用','产品'], extra:'先保证 30 秒能玩一局、3 分钟能上手，再谈关卡和美术。', three:['给谁玩：想在通勤、午休 30 秒来一局的人。','怎么玩：一个手指就能懂的操作，加上重庆人一眼会笑的地名梗。','为什么记得住：就算失败的那 0.3 秒，也值得截图分享。'], name:'一格电 · 再来一局' },
+    '文旅':     { pick:['产品','内容','前端','设计'], extra:'先选一个具体游客的真实瞬间（迷路、排队、看不懂），别贪大而全。', three:['我们想解决的是：第一次来的人，在___那一刻真的会卡住。','我们把它做成：___，能点、能看、能追问，而不是又一张平面地图。','现场能验证的是：请评委跟着走一遍，看能不能少走一趟冤枉路。'], name:'导航放弃 · 还是问我吧' },
+    '开放创新': { pick:['AI应用','产品','运营','设计'], extra:'选一个「48 小时就能做出首版」的窄口子，前 10 小时只做那一条主链路。', three:['我们发现：___这件事，大家每天都在忍受，却没人把它做顺。','我们用 AI 把它变成：___，一个打开就能用的东西。','接下来想验证的是：___，所以我们想先让现场 20 个人试试。'], name:'野路子 · 先跑起来' }
+  };
+  var S = { skills: [], track: '文旅', size: 1 };
+
+  function $(id){ return document.getElementById(id); }
+  function buildChips(){
+    var box = $('skillChips'); box.innerHTML = '';
+    SKILLS.forEach(function(sk){
+      var d = document.createElement('div'); d.className = 'chip' + (S.skills.indexOf(sk.key) >= 0 ? ' on' : ''); d.textContent = sk.key;
+      d.addEventListener('click', function(){ toggleSkill(sk.key); });
+      box.appendChild(d);
+    });
+  }
+  function toggleSkill(k){
+    var i = S.skills.indexOf(k);
+    if (i >= 0) S.skills.splice(i, 1); else S.skills.push(k);
+    buildChips();
+  }
+  function buildOpts(){
+    var t = $('trackOpts'); t.innerHTML = '';
+    Object.keys(TRACKS).forEach(function(k){
+      var d = document.createElement('div'); d.className = 'opt' + (S.track === k ? ' on' : ''); d.textContent = k;
+      d.addEventListener('click', function(){ S.track = k; buildOpts(); });
+      t.appendChild(d);
+    });
+    var z = $('sizeOpts'); z.innerHTML = '';
+    [1,2,3,4].forEach(function(n){
+      var d = document.createElement('div'); d.className = 'opt' + (S.size === n ? ' on' : ''); d.textContent = n + ' 人';
+      d.addEventListener('click', function(){ S.size = n; buildOpts(); });
+      z.appendChild(d);
+    });
+  }
+
+  // ---------- 纯逻辑：队伍推算 ----------
+  function plan(skills, track, size){
+    var t = TRACKS[track];
+    var roles = [];
+    t.pick.forEach(function(r){ if (roles.indexOf(r) < 0) roles.push(r); });
+    var covered = roles.filter(function(r){ return skills.indexOf(r) >= 0; });
+    var gaps = roles.filter(function(r){ return skills.indexOf(r) < 0; });
+    var extra = skills.filter(function(r){ return roles.indexOf(r) < 0; });
+    // 人数上限：已有 size 人（至少含自己 1 人）；最多补到 4 人
+    var slots = Math.max(0, 4 - Math.max(1, size));
+    var take = gaps.slice(0, slots);
+    return { roles: roles, covered: covered, gaps: gaps, extra: extra, take: take, rest: gaps.slice(slots) };
+  }
+  function dutyOf(r){
+    for (var i = 0; i < SKILLS.length; i++) if (SKILLS[i].key === r) return SKILLS[i].duty;
+    return '';
+  }
+  function recruitText(skills, track, p){
+    var me = skills.length ? skills.join(' + ') : '还没定位，但很能干活';
+    var need = p.take.length ? p.take.join('、') : (p.gaps.length ? p.gaps.join('、') + '（实在没坑了，也能一起就着）' : '啥也不缺，来就一起干');
+    return '【雾客松 2027 · 48 小时组队】方向：' + track + '｜我这边：' + me + '（目前 ' + S.size + ' 人）｜还缺：' + need + '。48 小时想做出一个能点能看的 Demo，赛后也能接着做。有空的话私信我，我们 5 分钟对一下想法。';
+  }
+
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function render(){
+    var p = plan(S.skills, S.track, S.size);
+    var t = TRACKS[S.track];
+    var html = '';
+    html += '<h2>推荐小队 · ' + esc(S.track) + ' · 队名参考「' + esc(t.name) + '」</h2>';
+    p.roles.forEach(function(r){
+      var ok = S.skills.indexOf(r) >= 0;
+      var idx = p.gaps.indexOf(r);
+      var gapNo = idx >= 0 ? (idx + 1) : 0;
+      html += '<div class="role ' + (ok ? 'ok' : 'gap') + '"><div class="dot">' + esc(r.slice(0,2)) + '</div><div><b>' + esc(r) + '</b><small>' + esc(dutyOf(r)) + '</small></div>' +
+              '<div class="badge ' + (ok ? 'ok' : 'gap') + '">' + (ok ? '你已覆盖' : (gapNo <= (4 - Math.max(1,S.size)) ? '缺口 → 第 ' + (gapNo) + ' 位队友' : '缺口（人满先放）')) + '</div></div>';
+    });
+    if (p.extra.length) html += '<div class="muted" style="margin:2px 0 6px">你的岗位外加分项：' + esc(p.extra.join('、')) + '（可补位、也能当卖点写进路演）</div>';
+    html += '<h3>缺口招募文案（复制发群里 / 发给朋友）</h3>';
+    html += '<textarea id="recruit" rows="4" readonly>' + esc(recruitText(S.skills, S.track, p)) + '</textarea>';
+    html += '<div class="copyrow"><button class="btn ghost" id="btnCopy">复制文案</button><span id="copyMsg" class="okline"></span></div>';
+    html += '<h3>48 小时节奏（照这个顺序走，别第二天才开工）</h3><ol>';
+    html += '<li><b>0–4h 定题：</b>一句话说清「给谁解决什么」+ 一句话说清「最后演什么」。只留 1 个方向。</li>';
+    html += '<li><b>4–10h 分工并行：</b>界面、逻辑、内容三线同时动，每 3 小时把半成品合一次。</li>';
+    html += '<li><b>10–22h 打通主链路：</b>能让评委从第一屏玩到最后一张结果卡。</li>';
+    html += '<li><b>22–34h 加一个「哇点」：</b>一个 30 秒内能被记住的瞬间（' + esc(t.extra) + '）</li>';
+    html += '<li><b>34–42h 冻功能：</b>只修 Bug、补文案、录 60 秒视频、截 3 张图。</li>';
+    html += '<li><b>42–48h 路演：</b>按下面三句话讲，先讲用户再讲技术。</li></ol>';
+    html += '<h3>30 秒路演三句话（' + esc(S.track) + ' 版）</h3><ol>';
+    t.three.forEach(function(s){ html += '<li>' + esc(s) + '</li>'; });
+    html += '</ol>';
+    html += '<div class="muted" style="margin-top:10px">以上由本地规则 + 预置文本生成；想更贴合你的具体idea，现场把题目告诉我，我可以帮你把这三句填满。</div>';
+    $('result').innerHTML = html;
+    var btn = $('btnCopy');
+    if (btn) btn.addEventListener('click', function(){
+      var ta = $('recruit'); if (!ta) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value);
+        else { ta.select(); document.execCommand('copy'); }
+        $('copyMsg').textContent = '已复制（若没反应请手动全选文本复制）';
+      } catch (e) { $('copyMsg').textContent = '请手动全选复制'; }
+    });
+  }
+
+  $('btnGen').addEventListener('click', render);
+  buildChips(); buildOpts();
+
+  // ---------- 自测钩子 ----------
+  window.__selftest = function(){
+    var out = [];
+    var p1 = plan(['AI应用','前端'], '文旅', 1);
+    out.push(['文旅默认含 4 个岗位', p1.roles.length === 4]);
+    out.push(['文旅覆盖 前端', p1.covered.indexOf('前端') >= 0]);
+    out.push(['岗位外技能记为加分项', p1.extra.indexOf('AI应用') >= 0]);
+    out.push(['缺口含 产品/设计', p1.gaps.indexOf('产品') >= 0 && p1.gaps.indexOf('设计') >= 0]);
+    var p2 = plan(['AI应用','前端','后端','产品','设计'], '游戏', 1);
+    out.push(['全覆盖时无缺口', p2.gaps.length === 0]);
+    var p3 = plan([], '开放创新', 4);
+    out.push(['4 人队时不再补人（take 为 0）', p3.take.length === 0]);
+    var p4 = plan(['内容'], '文旅', 1);
+    out.push(['内容不在 4 核心时也能上榜', p4.roles.indexOf('内容') >= 0]);
+    var p5 = plan(['AI应用'], '开放创新', 2);
+    out.push(['2 人队最多补 2 个缺口', p5.take.length <= 2]);
+    var pass = out.filter(function(o){ return o[1]; }).length;
+    return { pass: pass, total: out.length, details: out };
+  };
+
+  render(); // 首屏先给一份默认（文旅 · 无技能 · 1 人）
+})();
+</script>
+</body>
+</html>
